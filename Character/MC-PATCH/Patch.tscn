@@ -418,3 +418,4 @@ position = Vector2(0, 4)
 shape = SubResource("CapsuleShape2D_patch")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=431427613]
+position = Vector2(0, -64)

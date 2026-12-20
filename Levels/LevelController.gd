@@ -31,7 +31,6 @@ const TILE_GLITCH_CRATE := Vector2i(8, 4)
 @onready var _hud: CanvasLayer = get_node_or_null("HUD") as CanvasLayer
 
 var _respawn_position: Vector2 = Vector2.ZERO
-var _last_safe_pos: Vector2 = Vector2.ZERO
 var _pit_death_y: float = 1400.0
 var _gate_triggered: bool = false
 var _pit_recovering: bool = false
@@ -55,17 +54,24 @@ func _ready() -> void:
 	var gs := get_node_or_null("/root/GameState")
 	if gs != null and gs.has_method("sync_active_sector"):
 		gs.sync_active_sector(sector_number)
-		
+
 	if ResourceLoader.exists(BIT_SCENE_PATH):
 		_bit_scene = load(BIT_SCENE_PATH) as PackedScene
 
 	if _patch != null:
 		_respawn_position = _patch.global_position
-		_last_safe_pos = _patch.global_position
 
 	_compute_pit_threshold()
 	_sync_sector_sign_hints()
 	_setup_markers()
+
+	if gs != null and gs.has_method("get_active_checkpoint"):
+		var saved_cp: Vector2 = gs.get_active_checkpoint(sector_number)
+		if saved_cp != Vector2.ZERO and _patch != null:
+			_respawn_position = saved_cp
+			_patch.global_position = saved_cp
+			_patch.velocity = Vector2.ZERO
+
 	_setup_default_skill_modules()
 	_setup_hazard_spikes()
 	_setup_breakable_crates()
@@ -82,7 +88,6 @@ func _physics_process(delta: float) -> void:
 	elif sector_number == 4 and not _victory_triggered:
 		_update_boss_approach_bgm()
 	_update_moving_platforms(delta)
-	_track_safe_ground()
 	_check_spike_overlaps()
 	_check_pit_fall()
 
@@ -337,7 +342,6 @@ func _on_boss_activated(boss_name: String, current_hp: int, max_hp: int) -> void
 
 	if _patch != null:
 		_respawn_position = Vector2(max(_patch.global_position.x, 1280.0), 660.0)
-		_last_safe_pos = _respawn_position
 
 	_raise_arena_barrier()
 	AudioManager.play_bgm("boss_theme", 0.25, true, -1.0)
@@ -370,11 +374,11 @@ func _on_boss_defeated(boss_pos: Vector2) -> void:
 	for proj in get_tree().get_nodes_in_group("boss_projectile"):
 		if is_instance_valid(proj):
 			proj.queue_free()
-			
+
 	for proj in get_tree().get_nodes_in_group("enemy_projectile"):
 		if is_instance_valid(proj):
 			proj.queue_free()
-			
+
 	var enemies_node := get_node_or_null("Enemies")
 	if enemies_node != null:
 		for enemy in enemies_node.get_children():
@@ -482,6 +486,11 @@ func _build_checkpoint(world_pos: Vector2) -> void:
 	col.shape = rect
 	zone.add_child(col)
 
+	var cp_spawn: Vector2 = world_pos + Vector2(0.0, -44.0)
+	var gs := get_node_or_null("/root/GameState")
+	var saved_cp: Vector2 = gs.get_active_checkpoint(sector_number) if (gs != null and gs.has_method("get_active_checkpoint")) else Vector2.ZERO
+	var already_active: bool = saved_cp != Vector2.ZERO and saved_cp.distance_to(cp_spawn) < 2.0
+
 	# Pulsing orb halo so unlit save points stand out clearly
 	var halo := Polygon2D.new()
 	halo.position = Vector2(0.0, -8.0)
@@ -489,7 +498,7 @@ func _build_checkpoint(world_pos: Vector2) -> void:
 		Vector2(0, -18), Vector2(13, -13), Vector2(18, 0), Vector2(13, 13),
 		Vector2(0, 18), Vector2(-13, 13), Vector2(-18, 0), Vector2(-13, -13)
 	])
-	halo.color = Color("#FFC93C", 0.34)
+	halo.color = Color("#7CF5FF", 0.36) if already_active else Color("#FFC93C", 0.34)
 	zone.add_child(halo)
 
 	var halo_tw := zone.create_tween().set_loops()
@@ -505,13 +514,17 @@ func _build_checkpoint(world_pos: Vector2) -> void:
 		Vector2(0, 7), Vector2(6, -1), Vector2(0, -6), Vector2(-6, -1)
 	])
 	pointer.color = Color("#FFC93C", 0.95)
+	pointer.visible = not already_active
 	zone.add_child(pointer)
 
-	var ptr_tw := zone.create_tween().set_loops()
-	ptr_tw.tween_property(pointer, "position:y", -43.0, 0.55).set_trans(Tween.TRANS_SINE)
-	ptr_tw.tween_property(pointer, "position:y", -34.0, 0.55).set_trans(Tween.TRANS_SINE)
+	if already_active:
+		_flip_checkpoint_tile(world_pos)
+	else:
+		var ptr_tw := zone.create_tween().set_loops()
+		ptr_tw.tween_property(pointer, "position:y", -43.0, 0.55).set_trans(Tween.TRANS_SINE)
+		ptr_tw.tween_property(pointer, "position:y", -34.0, 0.55).set_trans(Tween.TRANS_SINE)
 
-	var activated := {"done": false}
+	var activated := {"done": already_active}
 	zone.body_entered.connect(func(body: Node2D) -> void:
 		if activated["done"] or body != _patch or _patch.is_dead:
 			return
@@ -521,18 +534,27 @@ func _build_checkpoint(world_pos: Vector2) -> void:
 		_activate_checkpoint(world_pos)
 	)
 	add_child(zone)
-	
+
+
+func _flip_checkpoint_tile(world_pos: Vector2) -> void:
+	if _decor_bg == null:
+		return
+	var local_above: Vector2 = _decor_bg.to_local(world_pos + Vector2(0.0, -32.0))
+	var cell: Vector2i = _decor_bg.local_to_map(local_above)
+	var src_id: int = _decor_bg.get_cell_source_id(cell)
+	if src_id != -1 and _decor_bg.get_cell_atlas_coords(cell) == TILE_CHECKPOINT_OFF:
+		_decor_bg.set_cell(cell, src_id, TILE_CHECKPOINT_ON)
+
+
 func _activate_checkpoint(world_pos: Vector2) -> void:
 	AudioManager.play_sfx("checkpoint", -1.0, 1.0, 0.02)
 	_respawn_position = world_pos + Vector2(0.0, -44.0)
-	_last_safe_pos = _respawn_position
 
-	if _decor_bg != null:
-		var local_above: Vector2 = _decor_bg.to_local(world_pos + Vector2(0.0, -32.0))
-		var cell: Vector2i = _decor_bg.local_to_map(local_above)
-		var src_id: int = _decor_bg.get_cell_source_id(cell)
-		if src_id != -1 and _decor_bg.get_cell_atlas_coords(cell) == TILE_CHECKPOINT_OFF:
-			_decor_bg.set_cell(cell, src_id, TILE_CHECKPOINT_ON)
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null and gs.has_method("set_active_checkpoint"):
+		gs.set_active_checkpoint(sector_number, _respawn_position)
+
+	_flip_checkpoint_tile(world_pos)
 
 	if _patch != null and _patch.has_method("heal"):
 		_patch.heal(1)
@@ -711,41 +733,8 @@ func _on_data_gate_entered(body: Node2D) -> void:
 
 
 # ==============================================================================
-# 3. SAFE-GROUND TRACKING, SPIKE HAZARDS & BOTTOMLESS PITS
+# 3. SPIKE HAZARDS & BOTTOMLESS PITS
 # ==============================================================================
-func _track_safe_ground() -> void:
-	if _patch == null or _patch.is_dead or _patch.is_hurt or _patch.is_dropping_in or _patch.controls_locked:
-		return
-	if _spike_recovering or _pit_recovering:
-		return
-	if not _is_patch_on_static_terrain():
-		return
-
-	var pos: Vector2 = _patch.global_position
-	for zone in _spike_zones:
-		if not is_instance_valid(zone):
-			continue
-		if zone.overlaps_body(_patch):
-			return
-		if not bool(zone.get_meta("is_ceiling", false)):
-			if abs(pos.x - zone.global_position.x) < 54.0 and abs(pos.y - zone.global_position.y) < 110.0:
-				return
-
-	_last_safe_pos = pos
-
-
-func _is_patch_on_static_terrain() -> bool:
-	if _patch == null or not _patch.is_on_floor():
-		return false
-	for i in _patch.get_slide_collision_count():
-		var col := _patch.get_slide_collision(i)
-		if col.get_normal().y < -0.5:
-			var collider := col.get_collider()
-			if collider is TileMapLayer or collider is StaticBody2D:
-				return true
-	return false
-
-
 func _setup_hazard_spikes() -> void:
 	if _hazards == null:
 		return
@@ -823,16 +812,17 @@ func _damage_patch_from_spike(zone: Area2D) -> void:
 
 	await get_tree().create_timer(0.18).timeout
 
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
 	if _patch == null or not is_instance_valid(_patch) or _patch.is_dead:
 		_spike_recovering = false
 		return
 
-	var safe_target: Vector2 = _last_safe_pos if _last_safe_pos != Vector2.ZERO else _respawn_position
 	if _patch.has_method("set_controls_locked"):
 		_patch.set_controls_locked(false)
-	if _patch.has_method("respawn_at"):
-		_patch.respawn_at(safe_target)
-	_spawn_burst(safe_target, Color("#7CF5FF"), Color("#2EC4B6"), 8)
+	if _respawn_position != Vector2.ZERO and _patch.has_method("respawn_at"):
+		_patch.respawn_at(_respawn_position)
+		_spawn_burst(_respawn_position, Color("#7CF5FF"), Color("#2EC4B6"), 8)
 
 	_spike_recovering = false
 
@@ -847,10 +837,9 @@ func _check_pit_fall() -> void:
 	if _patch.invuln_timer <= 0.0:
 		_patch.take_damage(1, 0)
 
-	if not _patch.is_dead and _patch.has_method("respawn_at"):
-		var safe_target: Vector2 = _last_safe_pos if _last_safe_pos != Vector2.ZERO else _respawn_position
-		_patch.respawn_at(safe_target)
-		_spawn_burst(safe_target, Color("#7CF5FF"), Color("#FF3D6E"), 8)
+	if not _patch.is_dead and _respawn_position != Vector2.ZERO and _patch.has_method("respawn_at"):
+		_patch.respawn_at(_respawn_position)
+		_spawn_burst(_respawn_position, Color("#7CF5FF"), Color("#FF3D6E"), 8)
 
 	_pit_recovering = false
 

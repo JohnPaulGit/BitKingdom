@@ -98,6 +98,7 @@ var _drop_in_failsafe: float = 0.0
 var _drop_target_y: float = 0.0
 var _drop_camera: Camera2D = null
 var _landing_pose_timer: float = 0.0
+var _scale_tween: Tween = null
 var _was_on_floor: bool = true
 var _pending_bonus_popup: int = 0
 
@@ -293,14 +294,21 @@ var _slash_pose_timer: float = 0.0
 var _last_slash_style: int = -1
 
 
+func _kill_scale_tween() -> void:
+	if _scale_tween != null and _scale_tween.is_valid():
+		_scale_tween.kill()
+		_scale_tween = null
+
+
 func _perform_double_jump() -> void:
 	_jumps_remaining = max(_jumps_remaining - 1, 0)
 	velocity.y = double_jump_velocity
 	AudioManager.play_sfx("double_jump", -1.5)
+	_kill_scale_tween()
 	_landing_pose_timer = 0.13
 	sprite.scale = Vector2(0.22, 0.285)
-	var tw := create_tween()
-	tw.tween_property(sprite, "scale", Vector2(0.25, 0.25), 0.13)\
+	_scale_tween = create_tween()
+	_scale_tween.tween_property(sprite, "scale", Vector2(0.25, 0.25), 0.13)\
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 	_spawn_double_jump_fx()
@@ -433,6 +441,8 @@ func _cast_cursor_slash() -> void:
 		style = (style + 1) % 4
 	_last_slash_style = style
 
+	_kill_scale_tween()
+	_landing_pose_timer = 0.0
 	_slash_pose_timer = 0.14
 	velocity.x += facing * (150.0 if style == 2 else 110.0)
 
@@ -629,6 +639,7 @@ func _create_attack_area(offset: Vector2, points: PackedVector2Array, dmg: int, 
 	hitbox.add_child(collider)
 	return hitbox
 
+
 func _cast_data_bolt() -> void:
 	bolt_cd_timer = bolt_cooldown
 	var dmg: int = randi_range(bolt_min_damage, bolt_max_damage)
@@ -637,6 +648,8 @@ func _cast_data_bolt() -> void:
 	AudioManager.play_sfx("bolt_fire", -1.5)
 	_log("Skill 2: Data Bolt (damage=%d)" % dmg)
 
+	_kill_scale_tween()
+	_landing_pose_timer = 0.0
 	_slash_pose_timer = 0.12
 	sprite.scale = Vector2(0.285, 0.215)
 	velocity.x -= facing * 55.0
@@ -716,6 +729,13 @@ func _cast_data_bolt() -> void:
 				_spawn_code_particle(bolt.global_position, Vector2(cos(ang), sin(ang)) * 38.0, is_crit)
 			return
 		if area.is_in_group("enemy_hurtbox") or area.name == "Hurtbox":
+			var target_owner: Node = area.get_parent()
+			if target_owner != null and is_instance_valid(target_owner):
+				if target_owner.get("is_dead") == true:
+					return
+				var target_hp: Variant = target_owner.get("hp")
+				if (target_hp is int or target_hp is float) and target_hp <= 0:
+					return
 			state["impacted"] = true
 			AudioManager.play_sfx("bolt_hit", -2.0)
 			state["despawn_timer"] = 0.03
@@ -904,7 +924,8 @@ func _pick_best_target(candidates: Array[Area2D], from_pos: Vector2, heading: Ve
 			best_score = score
 			best = area
 	return best
-	
+
+
 func _cast_debug_nova() -> void:
 	nova_cd_timer = nova_cooldown
 	if 0.45 >= invuln_timer:
@@ -916,6 +937,8 @@ func _cast_debug_nova() -> void:
 	AudioManager.play_sfx("nova_cast", 0.0, 1.0, 0.03)
 	_log("Ultimate: Debug Nova (damage=%d, radius=%.0f)" % [dmg, nova_radius])
 
+	_kill_scale_tween()
+	_landing_pose_timer = 0.0
 	_slash_pose_timer = 0.22
 	sprite.scale = Vector2(0.30, 0.21)
 	_shake_camera(9.0, 0.28)
@@ -1028,6 +1051,9 @@ func _build_arched_blade(half_len: float, curve: float, half_w_max: float) -> Pa
 
 
 func _spawn_patch_code_trail(local_origin: Vector2, radius: float, is_crit: bool) -> void:
+	var parent_node := get_parent()
+	if parent_node == null:
+		return
 	var world_origin: Vector2 = to_global(local_origin)
 	var count: int = 10 if is_crit else 7
 
@@ -1047,7 +1073,7 @@ func _spawn_patch_code_trail(local_origin: Vector2, radius: float, is_crit: bool
 			])
 			block.color = Color("#FFC93C") if is_crit else Color("#3A86FF")
 			block.global_position = spawn_pos + Vector2(randf_range(-8.0, 8.0), randf_range(-8.0, 8.0))
-			get_parent().add_child(block)
+			parent_node.add_child(block)
 
 			var b_tween := block.create_tween().set_parallel(true)
 			b_tween.tween_property(block, "global_position", block.global_position + drift * 1.2, 0.28)
@@ -1134,10 +1160,11 @@ func _finish_drop_in() -> void:
 	if _drop_camera != null and is_instance_valid(_drop_camera):
 		_drop_camera.offset.y = 0.0
 
+	_kill_scale_tween()
 	_landing_pose_timer = 0.15
 	sprite.scale = Vector2(0.295, 0.205)
-	var tween := create_tween()
-	tween.tween_property(sprite, "scale", Vector2(0.25, 0.25), 0.15)\
+	_scale_tween = create_tween()
+	_scale_tween.tween_property(sprite, "scale", Vector2(0.25, 0.25), 0.15)\
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 	for i in 6:
@@ -1154,6 +1181,9 @@ func _finish_drop_in() -> void:
 
 
 func _show_bonus_arrival_popup() -> void:
+	var parent_node := get_parent()
+	if parent_node == null:
+		return
 	var amount: int = _pending_bonus_popup
 	_pending_bonus_popup = 0
 	var lbl := Label.new()
@@ -1161,7 +1191,7 @@ func _show_bonus_arrival_popup() -> void:
 	lbl.global_position = global_position + Vector2(-70.0, -64.0)
 	lbl.modulate = Color("#FFC93C")
 	lbl.add_theme_font_size_override("font_size", 15)
-	get_parent().add_child(lbl)
+	parent_node.add_child(lbl)
 
 	var tw := lbl.create_tween().set_parallel(true)
 	tw.tween_property(lbl, "global_position:y", lbl.global_position.y - 38.0, 1.1)
@@ -1177,6 +1207,10 @@ func take_damage(amount: int, knockback_dir: int = 0) -> void:
 	invuln_timer = invuln_time
 	_invuln_from_dash = false
 	is_dashing = false
+	_kill_scale_tween()
+	_slash_pose_timer = 0.0
+	_landing_pose_timer = 0.0
+	sprite.scale = Vector2(0.25, 0.25)
 	sprite.speed_scale = 1.0
 	health_changed.emit(hp, max_hp)
 	_log("Took %d damage (hp=%d/%d)" % [amount, hp, max_hp])
@@ -1229,6 +1263,9 @@ func respawn_at(target_pos: Vector2) -> void:
 	_slash_queued = false
 	_bolt_queued = false
 	_nova_queued = false
+	_kill_scale_tween()
+	_slash_pose_timer = 0.0
+	_landing_pose_timer = 0.0
 	sprite.scale = Vector2(0.25, 0.25)
 	sprite.speed_scale = 1.0
 	sprite.play(&"Idle")
@@ -1333,12 +1370,17 @@ func _log(message: String) -> void:
 # CAMERA
 # ==============================================================================
 func _fit_camera_to_terrain() -> void:
+	var parent_node := get_parent()
+	if parent_node == null:
+		return
 	var cam := get_node_or_null("Camera2D") as Camera2D
-	var terrain := get_parent().get_node_or_null("Terrain") as TileMapLayer
+	var terrain := parent_node.get_node_or_null("Terrain") as TileMapLayer
 	if cam == null or terrain == null or terrain.tile_set == null:
 		return
 
 	var used: Rect2i = terrain.get_used_rect()
+	if not used.has_area():
+		return
 	var tile_size: Vector2i = terrain.tile_set.tile_size
 	cam.limit_left = used.position.x * tile_size.x
 	cam.limit_top = -64

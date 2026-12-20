@@ -1,6 +1,12 @@
 extends CharacterBody2D
 
+signal defeated(enemy_name: String, world_pos: Vector2)
+signal loot_dropped(amount: int, world_pos: Vector2)
+
 const BIT_SCENE_PATH: String = "res://Items/Bit.tscn"
+const BIT_SCRIPT_PATH: String = "res://Items/Bit.gd"
+const HEALTH_SCENE_PATH: String = "res://Items/HealthPickup.tscn"
+const HEALTH_SCRIPT_PATH: String = "res://Items/HealthPickup.gd"
 
 # ==============================================================================
 # 1. TUNABLE SETTINGS (Edit here OR in Godot's Inspector panel)
@@ -20,10 +26,13 @@ const BIT_SCENE_PATH: String = "res://Items/Bit.tscn"
 @export var attack_cooldown: float = 1.35
 
 @export_group("Combat & Drops")
+@export var enemy_name: String = "Glitch Bug"
 @export var max_hp: int = 3
 @export var attack_damage: int = 1
 @export var knockback_force: float = 240.0
 @export var bits_dropped: int = 2
+@export var drop_health_on_death: bool = true
+@export var health_drop_shards: int = 1 # 1 = 1/8 HP bar (8 bugs = +1 HP)
 
 
 # ==============================================================================
@@ -44,6 +53,7 @@ enum State {
 
 var gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
 var hp: int = max_hp
+var is_dead: bool = false
 var direction: int = -1 # -1 = left, 1 = right
 var start_x: float = 0.0
 var hurt_timer: float = 0.0
@@ -69,13 +79,21 @@ func _ready() -> void:
 	start_x = global_position.x
 	_base_scale = sprite.scale
 	sprite.play(&"Patrol")
-	hurtbox.area_entered.connect(_on_hurtbox_area_entered)
-	damage_zone.body_entered.connect(_on_damage_zone_body_entered)
+
+	hurtbox.add_to_group("enemy_hurtbox")
+	if not hurtbox.area_entered.is_connected(_on_hurtbox_area_entered):
+		hurtbox.area_entered.connect(_on_hurtbox_area_entered)
+	if not damage_zone.body_entered.is_connected(_on_damage_zone_body_entered):
+		damage_zone.body_entered.connect(_on_damage_zone_body_entered)
+
 	_update_facing()
 	_ensure_patch_ref()
 
 
 func _physics_process(delta: float) -> void:
+	if is_dead:
+		return
+
 	hurt_timer = max(hurt_timer - delta, 0.0)
 	_attack_cd = max(_attack_cd - delta, 0.0)
 	_ensure_patch_ref()
@@ -170,7 +188,7 @@ func _enter_state(new_state: State) -> void:
 
 
 func _is_attack_active() -> bool:
-	return _state == State.LUNGE and hurt_timer <= 0.0
+	return not is_dead and _state == State.LUNGE and hurt_timer <= 0.0
 
 
 func _can_aggro_patch() -> bool:
@@ -252,10 +270,10 @@ func _animate_bug() -> void:
 
 
 # ==============================================================================
-# 5. DAMAGE, OVERLAP & BIT DROPS
+# 5. DAMAGE, DEATH, OVERLAP & DROPS
 # ==============================================================================
 func _on_hurtbox_area_entered(area: Area2D) -> void:
-	if not area.is_in_group("player_attack") or hurt_timer > 0.0:
+	if is_dead or not area.is_in_group("player_attack") or hurt_timer > 0.0:
 		return
 
 	var dmg: int = int(area.get_meta("damage", 1))
@@ -275,11 +293,29 @@ func _on_hurtbox_area_entered(area: Area2D) -> void:
 	_spawn_damage_number(dmg, is_crit)
 
 	if hp <= 0:
-		AudioManager.play_sfx("enemy_die", -1.0)
-		_drop_bits()
-		queue_free()
+		_die()
 	else:
 		AudioManager.play_sfx("enemy_hit", -2.0)
+
+
+func _die() -> void:
+	if is_dead:
+		return
+	is_dead = true
+	AudioManager.play_sfx("enemy_die", -1.0)
+	if hurtbox != null:
+		hurtbox.set_deferred("monitoring", false)
+		hurtbox.set_deferred("monitorable", false)
+	if damage_zone != null:
+		damage_zone.set_deferred("monitoring", false)
+		damage_zone.set_deferred("monitorable", false)
+
+	var death_pos: Vector2 = global_position
+	var dropped: int = _drop_bits()
+	_drop_health()
+	loot_dropped.emit(dropped, death_pos)
+	defeated.emit(enemy_name, death_pos)
+	queue_free()
 
 
 func _on_damage_zone_body_entered(body: Node2D) -> void:
@@ -356,31 +392,89 @@ func _spawn_damage_number(dmg: int, is_crit: bool) -> void:
 	tw.chain().tween_callback(lbl.queue_free)
 
 
-func _drop_bits() -> void:
+func _drop_bits() -> int:
 	var parent_node: Node = get_parent()
-	if parent_node == null:
-		return
+	if parent_node == null or bits_dropped <= 0:
+		return 0
 
 	var bit_scene: PackedScene = load(BIT_SCENE_PATH) as PackedScene if ResourceLoader.exists(BIT_SCENE_PATH) else null
-	var origin: Vector2 = global_position
+	var bit_script: Script = load(BIT_SCRIPT_PATH) as Script if (bit_scene == null and ResourceLoader.exists(BIT_SCRIPT_PATH)) else null
+	if bit_scene == null and bit_script == null:
+		push_warning("GlitchBug: Neither %s nor %s could be found." % [BIT_SCENE_PATH, BIT_SCRIPT_PATH])
+		return 0
+
+	var origin: Vector2 = global_position + Vector2(0.0, -10.0)
+	var spawned_count: int = 0
 
 	for i in bits_dropped:
 		var spread: float = (float(i) - float(bits_dropped - 1) * 0.5) * 28.0 + randf_range(-8.0, 8.0)
-		call_deferred("_spawn_dropped_bit", parent_node, bit_scene, origin, spread)
+		if _spawn_dropped_bit(parent_node, bit_scene, bit_script, origin, spread):
+			spawned_count += 1
+
+	return spawned_count
 
 
-func _spawn_dropped_bit(parent_node: Node, bit_scene: PackedScene, origin: Vector2, spread: float) -> void:
+func _spawn_dropped_bit(
+	parent_node: Node,
+	bit_scene: PackedScene,
+	bit_script: Script,
+	origin: Vector2,
+	spread: float
+) -> bool:
 	if not is_instance_valid(parent_node):
-		return
+		return false
 
-	var bit: Area2D
+	var bit: Area2D = null
 	if bit_scene != null:
 		bit = bit_scene.instantiate() as Area2D
-	else:
+	elif bit_script != null:
 		bit = Area2D.new()
-		bit.set_script(load("res://Items/Bit.gd"))
+		bit.set_script(bit_script)
 
-	parent_node.add_child(bit)
-	bit.global_position = origin + Vector2(0.0, -10.0)
+	if bit == null:
+		return false
+
+	if parent_node is Node2D:
+		bit.position = (parent_node as Node2D).to_local(origin)
+	else:
+		bit.position = origin
+
+	parent_node.call_deferred("add_child", bit)
 	if bit.has_method("launch_drop"):
-		bit.launch_drop(spread)
+		bit.call_deferred("launch_drop", spread)
+	return true
+
+
+func _drop_health() -> bool:
+	var parent_node: Node = get_parent()
+	if parent_node == null or not drop_health_on_death or health_drop_shards <= 0:
+		return false
+
+	var health_scene: PackedScene = load(HEALTH_SCENE_PATH) as PackedScene if ResourceLoader.exists(HEALTH_SCENE_PATH) else null
+	var health_script: Script = load(HEALTH_SCRIPT_PATH) as Script if (health_scene == null and ResourceLoader.exists(HEALTH_SCRIPT_PATH)) else null
+	if health_scene == null and health_script == null:
+		push_warning("GlitchBug: Neither %s nor %s could be found. Add res://Items/HealthPickup.gd to enable health drops." % [HEALTH_SCENE_PATH, HEALTH_SCRIPT_PATH])
+		return false
+
+	var pickup: Area2D = null
+	if health_scene != null:
+		pickup = health_scene.instantiate() as Area2D
+	elif health_script != null:
+		pickup = Area2D.new()
+		pickup.set_script(health_script)
+
+	if pickup == null:
+		return false
+
+	pickup.set("shard_value", health_drop_shards)
+
+	var origin: Vector2 = global_position + Vector2(0.0, -14.0)
+	if parent_node is Node2D:
+		pickup.position = (parent_node as Node2D).to_local(origin)
+	else:
+		pickup.position = origin
+
+	parent_node.call_deferred("add_child", pickup)
+	if pickup.has_method("launch_drop"):
+		pickup.call_deferred("launch_drop", 0.0)
+	return true

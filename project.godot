@@ -22,8 +22,9 @@ AudioManager="*uid://d2g4s5xoxfw2w"
 
 [display]
 
+window/size/window_width_override=1760
+window/size/window_height_override=990
 window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
 
 [physics]
 

@@ -1,6 +1,12 @@
 extends CharacterBody2D
 
+signal defeated(enemy_name: String, world_pos: Vector2)
+signal loot_dropped(amount: int, world_pos: Vector2)
+
 const BIT_SCENE_PATH: String = "res://Items/Bit.tscn"
+const BIT_SCRIPT_PATH: String = "res://Items/Bit.gd"
+const HEALTH_SCENE_PATH: String = "res://Items/HealthPickup.tscn"
+const HEALTH_SCRIPT_PATH: String = "res://Items/HealthPickup.gd"
 const DRONE_SVG_PATH: String = "res://Assets/NullDrone.svg"
 
 # ==============================================================================
@@ -13,6 +19,7 @@ const DRONE_SVG_PATH: String = "res://Assets/NullDrone.svg"
 @export var bob_speed: float = 3.2
 
 @export_group("Combat & Telegraph")
+@export var enemy_name: String = "Null Drone"
 @export var max_hp: int = 4
 @export var orb_damage: int = 1
 @export var detect_range: float = 490.0
@@ -20,6 +27,8 @@ const DRONE_SVG_PATH: String = "res://Assets/NullDrone.svg"
 @export var telegraph_duration: float = 0.65
 @export var orb_speed: float = 330.0
 @export var bits_dropped: int = 3
+@export var drop_health_on_death: bool = true
+@export var health_drop_shards: int = 2 # 2 = 2/8 (1/4) HP bar (4 drones = +1 HP)
 
 
 # ==============================================================================
@@ -247,16 +256,24 @@ func _on_hurtbox_area_entered(area: Area2D) -> void:
 
 
 func _die() -> void:
+	if is_dead:
+		return
 	is_dead = true
 	AudioManager.play_sfx("enemy_die", -1.0)
-	_laser_line.visible = false
-	_hurtbox.set_deferred("monitoring", false)
-	_hurtbox.set_deferred("monitorable", false)
+	if _laser_line != null:
+		_laser_line.visible = false
+	if _hurtbox != null:
+		_hurtbox.set_deferred("monitoring", false)
+		_hurtbox.set_deferred("monitorable", false)
 	if _damage_zone != null:
 		_damage_zone.set_deferred("monitoring", false)
 
+	var death_pos: Vector2 = global_position
 	_spawn_death_burst()
-	_drop_bits()
+	var dropped: int = _drop_bits()
+	_drop_health()
+	loot_dropped.emit(dropped, death_pos)
+	defeated.emit(enemy_name, death_pos)
 	queue_free()
 
 
@@ -281,7 +298,7 @@ func _ignore_patch_collision() -> void:
 
 
 # ==============================================================================
-# 6. FX, BIT DROPS & SCENE FALLBACK BUILDER
+# 6. FX, DROPS & SCENE FALLBACK BUILDER
 # ==============================================================================
 func _spawn_damage_number(dmg: int, is_crit: bool) -> void:
 	var parent_node := get_parent()
@@ -323,33 +340,92 @@ func _spawn_death_burst() -> void:
 		tw.chain().tween_callback(shard.queue_free)
 
 
-func _drop_bits() -> void:
+func _drop_bits() -> int:
 	var parent_node := get_parent()
-	if parent_node == null:
-		return
+	if parent_node == null or bits_dropped <= 0:
+		return 0
 
 	var bit_scene: PackedScene = load(BIT_SCENE_PATH) as PackedScene if ResourceLoader.exists(BIT_SCENE_PATH) else null
+	var bit_script: Script = load(BIT_SCRIPT_PATH) as Script if (bit_scene == null and ResourceLoader.exists(BIT_SCRIPT_PATH)) else null
+	if bit_scene == null and bit_script == null:
+		push_warning("NullDrone: Neither %s nor %s could be found." % [BIT_SCENE_PATH, BIT_SCRIPT_PATH])
+		return 0
+
 	var origin: Vector2 = global_position
+	var spawned_count: int = 0
 
 	for i in bits_dropped:
 		var spread: float = (float(i) - float(bits_dropped - 1) * 0.5) * 30.0 + randf_range(-8.0, 8.0)
-		call_deferred("_spawn_dropped_bit", parent_node, bit_scene, origin, spread)
+		if _spawn_dropped_bit(parent_node, bit_scene, bit_script, origin, spread):
+			spawned_count += 1
+
+	return spawned_count
 
 
-func _spawn_dropped_bit(parent_node: Node, bit_scene: PackedScene, origin: Vector2, spread: float) -> void:
+func _spawn_dropped_bit(
+	parent_node: Node,
+	bit_scene: PackedScene,
+	bit_script: Script,
+	origin: Vector2,
+	spread: float
+) -> bool:
 	if not is_instance_valid(parent_node):
-		return
-	var bit: Area2D
+		return false
+
+	var bit: Area2D = null
 	if bit_scene != null:
 		bit = bit_scene.instantiate() as Area2D
-	else:
+	elif bit_script != null:
 		bit = Area2D.new()
-		bit.set_script(load("res://Items/Bit.gd"))
+		bit.set_script(bit_script)
 
-	parent_node.add_child(bit)
-	bit.global_position = origin
+	if bit == null:
+		return false
+
+	if parent_node is Node2D:
+		bit.position = (parent_node as Node2D).to_local(origin)
+	else:
+		bit.position = origin
+
+	parent_node.call_deferred("add_child", bit)
 	if bit.has_method("launch_drop"):
-		bit.launch_drop(spread)
+		bit.call_deferred("launch_drop", spread)
+	return true
+
+
+func _drop_health() -> bool:
+	var parent_node := get_parent()
+	if parent_node == null or not drop_health_on_death or health_drop_shards <= 0:
+		return false
+
+	var health_scene: PackedScene = load(HEALTH_SCENE_PATH) as PackedScene if ResourceLoader.exists(HEALTH_SCENE_PATH) else null
+	var health_script: Script = load(HEALTH_SCRIPT_PATH) as Script if (health_scene == null and ResourceLoader.exists(HEALTH_SCRIPT_PATH)) else null
+	if health_scene == null and health_script == null:
+		push_warning("NullDrone: Neither %s nor %s could be found. Add res://Items/HealthPickup.gd to enable health drops." % [HEALTH_SCENE_PATH, HEALTH_SCRIPT_PATH])
+		return false
+
+	var pickup: Area2D = null
+	if health_scene != null:
+		pickup = health_scene.instantiate() as Area2D
+	elif health_script != null:
+		pickup = Area2D.new()
+		pickup.set_script(health_script)
+
+	if pickup == null:
+		return false
+
+	pickup.set("shard_value", health_drop_shards)
+
+	var origin: Vector2 = global_position
+	if parent_node is Node2D:
+		pickup.position = (parent_node as Node2D).to_local(origin)
+	else:
+		pickup.position = origin
+
+	parent_node.call_deferred("add_child", pickup)
+	if pickup.has_method("launch_drop"):
+		pickup.call_deferred("launch_drop", 52.0)
+	return true
 
 
 func _ensure_scene_nodes() -> void:
