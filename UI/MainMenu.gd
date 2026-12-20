@@ -143,16 +143,6 @@ func _process(delta: float) -> void:
 	_update_button_cursor(delta)
 	_update_reset_confirm(delta)
 
-func _input(event: InputEvent) -> void:
-	if _is_transitioning:
-		return
-
-	# Intercept Spacebar so jumping the runner never accidentally activates a focused button
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.physical_keycode == KEY_SPACE and not _is_any_popup_open():
-			_try_runner_jump()
-			get_viewport().set_input_as_handled()
-
 func _unhandled_input(event: InputEvent) -> void:
 	if _is_transitioning:
 		return
@@ -631,14 +621,14 @@ func _refresh_bonus_hud() -> void:
 	if _bonus_hud_label == null:
 		return
 	if _is_menu_bonus_claimed():
-		_bonus_hud_label.text = "START BONUS: CLAIMED   •   [SPACE] or CLICK PATCH to Jump"
+		_bonus_hud_label.text = "START BONUS: CLAIMED   •   CLICK PATCH to Jump"
 		_bonus_hud_label.modulate = Color("#64748B")
 		return
 	if _bonus_bits >= max_bonus_bits:
 		_bonus_hud_label.text = "START BONUS: %d / %d BITS  [MAXED!]" % [_bonus_bits, max_bonus_bits]
 		_bonus_hud_label.modulate = Color("#2EC4B6")
 	else:
-		_bonus_hud_label.text = "START BONUS: %d / %d BITS   •   [SPACE] or CLICK PATCH to Jump" % [_bonus_bits, max_bonus_bits]
+		_bonus_hud_label.text = "START BONUS: %d / %d BITS   •   CLICK PATCH to Jump" % [_bonus_bits, max_bonus_bits]
 		_bonus_hud_label.modulate = Color("#FFC93C")
 
 func _update_parallax(delta: float) -> void:
@@ -1455,12 +1445,15 @@ func _build_controls_popup() -> void:
 	vbox.add_child(header)
 
 	var lines: Array[String] = [
-		"• Left / Right Arrow  —  Move Patch",
-		"• Spacebar  —  Jump",
+		"• [A] / [D] or ← / →  —  Move Patch",
+		"• [W] / ↑ or Spacebar  —  Jump / Double Jump",
 		"• Shift  —  Debug Dash (Brief Invulnerability)",
-		"• [A]  —  Cursor Slash (4 Random Code Styles)",
-		"• [S]  —  Debug Nova (Heavy AoE Burst)",
+		"• [J]  —  Cursor Slash (4 Random Code Styles)",
+		"• [K]  —  Data Bolt (Ranged Binary Projectile)",
+		"• [L]  —  Debug Nova (Heavy AoE Burst)",
 		"• [E]  —  Talk to Elder Root / Open Byte's Shop",
+		"• [W/A/S/D] or Arrows  —  Navigate Menus",
+		"• [R]  —  Quick Retry (Defeat Screen)",
 		"• [Esc]  —  Pause Game",
 	]
 	for line in lines:

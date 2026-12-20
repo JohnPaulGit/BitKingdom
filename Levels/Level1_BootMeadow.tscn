@@ -37,7 +37,7 @@ offset_left = 104.0
 offset_top = 516.0
 offset_right = 412.0
 offset_bottom = 546.0
-text = "[ ← / → ] MOVE  |  [SPACE] JUMP"
+text = "[A / D] or [← / →] MOVE  |  [W / ↑ / SPACE] JUMP"
 horizontal_alignment = 1
 
 [node name="Hint_4" type="Label" parent="SignHints" unique_id=1352739199]
@@ -55,7 +55,7 @@ offset_left = 1320.0
 offset_top = 472.0
 offset_right = 1624.0
 offset_bottom = 502.0
-text = "[A] CURSOR SLASH"
+text = "[J] CURSOR SLASH"
 horizontal_alignment = 1
 
 [node name="Hint_Skills" type="Label" parent="SignHints" unique_id=1204000103]
@@ -73,7 +73,7 @@ offset_left = 3328.0
 offset_top = 486.0
 offset_right = 3648.0
 offset_bottom = 516.0
-text = "[SPACE] + [SHIFT] DASH"
+text = "[W / ↑ / SPACE] + [SHIFT] DASH"
 horizontal_alignment = 1
 
 [node name="Hint_DoubleJump" type="Label" parent="SignHints" unique_id=1204000104]
@@ -82,7 +82,7 @@ offset_left = 4058.0
 offset_top = 439.0
 offset_right = 4378.0
 offset_bottom = 469.0
-text = "[SPACE] x2  DOUBLE JUMP"
+text = "[W / ↑ / SPACE] x2  DOUBLE JUMP"
 horizontal_alignment = 1
 
 [node name="Hint_3" type="Label" parent="SignHints" unique_id=1859148574]
@@ -100,7 +100,7 @@ offset_left = 5300.0
 offset_top = 456.0
 offset_right = 5580.0
 offset_bottom = 486.0
-text = "[A] SMASH CRATES FOR BITS"
+text = "[J] SMASH CRATES FOR BITS"
 horizontal_alignment = 1
 
 [node name="Hint_Spikes" type="Label" parent="SignHints" unique_id=1204000105]
@@ -123,37 +123,37 @@ horizontal_alignment = 1
 [node name="ElderRoot_1_Controls" parent="." unique_id=1204000301 instance=ExtResource("6_elder")]
 position = Vector2(448, 597)
 topic_badge = "CONTROLS"
-dialogue_lines = Array[String](["Welcome to Boot Meadow, Patch! Lord Glitch's corruption is turning peaceful bugs hostile.", "Use [← / →] to move across the meadow, and press [Space] to jump onto the ledge ahead.", "Whenever you see a glowing prompt, press [E] to interact or re-read my notes anytime."])
+dialogue_lines = Array[String](["Welcome to Boot Meadow, Patch! Lord Glitch's corruption is turning peaceful bugs hostile.", "Use [A / D] or [← / →] to move across the meadow, and press [W / ↑ / Space] to jump onto the ledge ahead.", "Whenever you see a glowing prompt, press [E] to interact or re-read my notes anytime."])
 auto_open_once = true
 
 [node name="ElderRoot_2_Combat" parent="." unique_id=1204000302 instance=ExtResource("6_elder")]
 position = Vector2(1088, 597)
 topic_badge = "COMBAT"
-dialogue_lines = Array[String](["Glitch Bug ahead! Watch for the yellow '!' alert—it winds up before lunging at you.", "Press [A] for Cursor Slash to cut it down, knock it back, and interrupt its lunge.", "Defeated bugs drop shiny Bits—collect them for upgrades at the end of the ridge!"])
+dialogue_lines = Array[String](["Glitch Bug ahead! Watch for the yellow '!' alert—it winds up before lunging at you.", "Press [J] for Cursor Slash to cut it down, knock it back, and interrupt its lunge.", "Defeated bugs drop shiny Bits—collect them for upgrades at the end of the ridge!"])
 auto_open_once = true
 
 [node name="ElderRoot_3_Skills" parent="." unique_id=1204000303 instance=ExtResource("6_elder")]
 position = Vector2(2048, 597)
 topic_badge = "SKILL MODULES"
-dialogue_lines = Array[String](["Right now you only have your trusty [A] Cursor Slash, movement, and Dash.", "As you restore each sector in the story, you'll discover hidden Skill Modules with new powers.", "Sector 2 hides [S] Data Bolt, and Sector 3 guards the [D] Debug Nova ultimate. Keep pushing!"])
+dialogue_lines = Array[String](["Right now you only have your trusty [J] Cursor Slash, movement, and Dash.", "As you restore each sector in the story, you'll discover hidden Skill Modules with new powers.", "Sector 2 hides [K] Data Bolt, and Sector 3 guards the [L] Debug Nova ultimate. Keep pushing!"])
 auto_open_once = true
 
 [node name="ElderRoot_4_Dash" parent="." unique_id=1204000304 instance=ExtResource("6_elder")]
 position = Vector2(2688, 597)
 topic_badge = "DASH • I-FRAMES"
-dialogue_lines = Array[String](["Press [Shift] to Dash forward in a flat horizontal burst—even in mid-air across wide gaps.", "Timing tip: dashing grants brief invulnerability, letting you phase right through attacks and lunging bugs!", "Try dashing through the bug's lunge—or chain [Space] into [Shift] to clear the wide gap ahead."])
+dialogue_lines = Array[String](["Press [Shift] to Dash forward in a flat horizontal burst—even in mid-air across wide gaps.", "Timing tip: dashing grants brief invulnerability, letting you phase right through attacks and lunging bugs!", "Try dashing through the bug's lunge—or chain [W / ↑ / Space] into [Shift] to clear the wide gap ahead."])
 auto_open_once = true
 
 [node name="ElderRoot_5_DoubleJump" parent="." unique_id=1204000305 instance=ExtResource("6_elder")]
 position = Vector2(3904, 597)
 topic_badge = "DOUBLE JUMP"
-dialogue_lines = Array[String](["That ridge is too tall for a single hop—press [Space] a second time in mid-air to Double Jump.", "Walking off a ledge also preserves your mid-air jump, so use it to reach high bonus platforms.", "Clear the wall and drop onto the path below to inspect the meadow's interactive landmarks."])
+dialogue_lines = Array[String](["That ridge is too tall for a single hop—press [W / ↑ / Space] a second time in mid-air to Double Jump.", "Walking off a ledge also preserves your mid-air jump, so use it to reach high bonus platforms.", "Clear the wall and drop onto the path below to inspect the meadow's interactive landmarks."])
 auto_open_once = true
 
 [node name="ElderRoot_6_MapInteract" parent="." unique_id=1204000306 instance=ExtResource("6_elder")]
 position = Vector2(4928, 597)
 topic_badge = "SAVE & CRATES"
-dialogue_lines = Array[String](["First ahead is a Save Point. Walk past it to light the beacon, heal +1 HP, and save your spot for pit or spike falls.", "Just beyond it sit corrupted Glitch Crates—smash them with [A] to burst open bonus Bits!", "If you fall to 0 HP, pressing Retry restarts the level from the beginning—so stay sharp!"])
+dialogue_lines = Array[String](["First ahead is a Save Point. Walk past it to light the beacon, heal +1 HP, and save your spot for pit or spike falls.", "Just beyond it sit corrupted Glitch Crates—smash them with [J] to burst open bonus Bits!", "If you fall to 0 HP, pressing Retry restarts the level from the beginning—so stay sharp!"])
 auto_open_once = true
 
 [node name="ElderRoot_7_ByteAndGate" parent="." unique_id=1204000307 instance=ExtResource("6_elder")]

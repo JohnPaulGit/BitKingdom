@@ -174,20 +174,20 @@ func _process(delta: float) -> void:
 	_bolt_left = max(_bolt_left - delta, 0.0)
 	_nova_left = max(_nova_left - delta, 0.0)
 
-	_slash_label.text = "[A] Slash: READY" if _slash_left <= 0.0 else "[A] Slash: %.1fs" % _slash_left
+	_slash_label.text = "[J] Slash: READY" if _slash_left <= 0.0 else "[J] Slash: %.1fs" % _slash_left
 
 	if _has_bolt:
-		_bolt_label.text = "[S] Data Bolt: READY" if _bolt_left <= 0.0 else "[S] Data Bolt: %.1fs" % _bolt_left
+		_bolt_label.text = "[K] Data Bolt: READY" if _bolt_left <= 0.0 else "[K] Data Bolt: %.1fs" % _bolt_left
 		_bolt_label.modulate = Color("#2EC4B6") if _bolt_left <= 0.0 else Color("#64748B")
 	else:
-		_bolt_label.text = "[S] Data Bolt: LOCKED"
+		_bolt_label.text = "[K] Data Bolt: LOCKED"
 		_bolt_label.modulate = Color("#475569")
 
 	if _has_nova:
-		_nova_label.text = "[D] ULT Nova: READY" if _nova_left <= 0.0 else "[D] ULT Nova: %.1fs" % _nova_left
+		_nova_label.text = "[L] ULT Nova: READY" if _nova_left <= 0.0 else "[L] ULT Nova: %.1fs" % _nova_left
 		_nova_label.modulate = Color("#FFC93C") if _nova_left <= 0.0 else Color("#926B24")
 	else:
-		_nova_label.text = "[D] ULT Nova: LOCKED"
+		_nova_label.text = "[L] ULT Nova: LOCKED"
 		_nova_label.modulate = Color("#475569")
 
 
@@ -938,7 +938,7 @@ func _build_death_screen() -> void:
 	_death_menu_btn.focus_neighbor_left = _death_menu_btn.get_path_to(_death_retry_btn)
 
 	_death_hint_label = Label.new()
-	_death_hint_label.text = "[R] Quick Retry  •  [Enter] Confirm  •  [←/→] Navigate"
+	_death_hint_label.text = "[R] Quick Retry  •  [Enter] Confirm  •  [←/→ or A/D] Navigate"
 	_death_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_death_hint_label.modulate = Color("#64748B")
 	_death_hint_label.add_theme_font_size_override("font_size", 11)

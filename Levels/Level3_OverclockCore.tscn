@@ -43,7 +43,7 @@ offset_left = 960.0
 offset_top = 640.0
 offset_right = 1216.0
 offset_bottom = 670.0
-text = "[D] WIPE THE PACK!"
+text = "[L] WIPE THE PACK!"
 horizontal_alignment = 1
 
 [node name="Hint_CeilingSpikes" type="Label" parent="SignHints" unique_id=1436575486]
@@ -101,7 +101,7 @@ telegraph_time = 0.32
 lunge_speed = 350.0
 recover_time = 0.44
 attack_cooldown = 1.1
-max_hp = 5
+max_hp = 10
 bits_dropped = 3
 
 [node name="GlitchBug_2" type="CharacterBody2D" parent="Enemies" unique_id=986552845 instance=ExtResource("5_bug")]
@@ -115,7 +115,7 @@ telegraph_time = 0.32
 lunge_speed = 350.0
 recover_time = 0.44
 attack_cooldown = 1.1
-max_hp = 5
+max_hp = 10
 bits_dropped = 3
 
 [node name="GlitchBug_3" type="CharacterBody2D" parent="Enemies" unique_id=1603822897 instance=ExtResource("5_bug")]
@@ -129,7 +129,7 @@ telegraph_time = 0.32
 lunge_speed = 350.0
 recover_time = 0.44
 attack_cooldown = 1.1
-max_hp = 5
+max_hp = 10
 bits_dropped = 3
 
 [node name="GlitchBug_4" type="CharacterBody2D" parent="Enemies" unique_id=1798153015 instance=ExtResource("5_bug")]
@@ -143,7 +143,7 @@ telegraph_time = 0.32
 lunge_speed = 350.0
 recover_time = 0.44
 attack_cooldown = 1.1
-max_hp = 5
+max_hp = 10
 bits_dropped = 3
 
 [node name="NullDrone_1" type="CharacterBody2D" parent="Enemies" unique_id=826463907 instance=ExtResource("8_drone")]
@@ -153,7 +153,7 @@ script = ExtResource("9_xjx3r")
 patrol_speed = 105.0
 patrol_distance = 75.0
 bob_speed = 3.6
-max_hp = 5
+max_hp = 10
 detect_range = 390.0
 fire_cooldown = 2.1
 telegraph_duration = 0.58
@@ -171,7 +171,7 @@ telegraph_time = 0.32
 lunge_speed = 350.0
 recover_time = 0.44
 attack_cooldown = 1.1
-max_hp = 5
+max_hp = 10
 bits_dropped = 3
 
 [node name="NullDrone_2" type="CharacterBody2D" parent="Enemies" unique_id=632841253 instance=ExtResource("8_drone")]
@@ -181,7 +181,7 @@ script = ExtResource("9_xjx3r")
 patrol_speed = 105.0
 patrol_distance = 80.0
 bob_speed = 3.6
-max_hp = 5
+max_hp = 10
 detect_range = 400.0
 fire_cooldown = 2.1
 telegraph_duration = 0.58
@@ -199,7 +199,7 @@ telegraph_time = 0.32
 lunge_speed = 350.0
 recover_time = 0.44
 attack_cooldown = 1.1
-max_hp = 5
+max_hp = 10
 bits_dropped = 3
 
 [node name="GlitchBug_7" type="CharacterBody2D" parent="Enemies" unique_id=1377871598 instance=ExtResource("5_bug")]
@@ -213,7 +213,7 @@ telegraph_time = 0.32
 lunge_speed = 350.0
 recover_time = 0.44
 attack_cooldown = 1.1
-max_hp = 5
+max_hp = 10
 bits_dropped = 3
 
 [node name="NullDrone_3" type="CharacterBody2D" parent="Enemies" unique_id=887420926 instance=ExtResource("8_drone")]
@@ -223,7 +223,7 @@ script = ExtResource("9_xjx3r")
 patrol_speed = 105.0
 patrol_distance = 65.0
 bob_speed = 3.6
-max_hp = 5
+max_hp = 10
 detect_range = 370.0
 fire_cooldown = 2.1
 telegraph_duration = 0.58
@@ -237,7 +237,7 @@ script = ExtResource("9_xjx3r")
 patrol_speed = 105.0
 patrol_distance = 90.0
 bob_speed = 3.6
-max_hp = 5
+max_hp = 10
 detect_range = 410.0
 fire_cooldown = 2.1
 telegraph_duration = 0.58
@@ -255,7 +255,7 @@ telegraph_time = 0.32
 lunge_speed = 350.0
 recover_time = 0.44
 attack_cooldown = 1.1
-max_hp = 5
+max_hp = 10
 bits_dropped = 3
 
 [node name="NullDrone_5" type="CharacterBody2D" parent="Enemies" unique_id=799265409 instance=ExtResource("8_drone")]
@@ -265,7 +265,7 @@ script = ExtResource("9_xjx3r")
 patrol_speed = 105.0
 patrol_distance = 75.0
 bob_speed = 3.6
-max_hp = 5
+max_hp = 10
 detect_range = 390.0
 fire_cooldown = 2.1
 telegraph_duration = 0.58
@@ -279,7 +279,7 @@ script = ExtResource("9_xjx3r")
 patrol_speed = 105.0
 patrol_distance = 75.0
 bob_speed = 3.6
-max_hp = 5
+max_hp = 10
 detect_range = 400.0
 fire_cooldown = 2.1
 telegraph_duration = 0.58
@@ -293,7 +293,7 @@ script = ExtResource("9_xjx3r")
 patrol_speed = 105.0
 patrol_distance = 65.0
 bob_speed = 3.6
-max_hp = 5
+max_hp = 10
 detect_range = 390.0
 fire_cooldown = 2.1
 telegraph_duration = 0.58
@@ -311,7 +311,7 @@ telegraph_time = 0.32
 lunge_speed = 350.0
 recover_time = 0.44
 attack_cooldown = 1.1
-max_hp = 5
+max_hp = 10
 bits_dropped = 3
 
 [node name="GlitchBug_10" type="CharacterBody2D" parent="Enemies" unique_id=498737387 instance=ExtResource("5_bug")]
@@ -325,7 +325,7 @@ telegraph_time = 0.32
 lunge_speed = 350.0
 recover_time = 0.44
 attack_cooldown = 1.1
-max_hp = 5
+max_hp = 10
 bits_dropped = 3
 
 [node name="GlitchBug_11" type="CharacterBody2D" parent="Enemies" unique_id=711252619 instance=ExtResource("5_bug")]
@@ -339,7 +339,7 @@ telegraph_time = 0.32
 lunge_speed = 350.0
 recover_time = 0.44
 attack_cooldown = 1.1
-max_hp = 5
+max_hp = 10
 bits_dropped = 3
 
 [node name="NullDrone_8" type="CharacterBody2D" parent="Enemies" unique_id=187811034 instance=ExtResource("8_drone")]
@@ -349,7 +349,7 @@ script = ExtResource("9_xjx3r")
 patrol_speed = 105.0
 patrol_distance = 85.0
 bob_speed = 3.6
-max_hp = 5
+max_hp = 10
 detect_range = 420.0
 fire_cooldown = 2.1
 telegraph_duration = 0.58
@@ -363,7 +363,7 @@ script = ExtResource("9_xjx3r")
 patrol_speed = 105.0
 patrol_distance = 80.0
 bob_speed = 3.6
-max_hp = 5
+max_hp = 10
 detect_range = 420.0
 fire_cooldown = 2.1
 telegraph_duration = 0.58
@@ -506,7 +506,7 @@ position = Vector2(384, 854)
 collision_layer = 0
 script = ExtResource("12_ysjde")
 topic_badge = "DEBUG NOVA"
-dialogue_lines = Array[String](["Welcome to the Overclock Core—everything here runs hotter, faster, and packs 5 HP.", "I dropped the ultimate Skill Module beside me. Grab [D] Debug Nova to wipe out tight packs and gain brief invulnerability!", "A whole squad is waiting right past that conduit. Light 'em up."])
+dialogue_lines = Array[String](["Welcome to the Overclock Core—everything here runs hotter, faster, and packs 10 HP.", "I dropped the ultimate Skill Module beside me. Grab [L] Debug Nova to wipe out tight packs and gain brief invulnerability!", "A whole squad is waiting right past that conduit. Light 'em up."])
 auto_open_once = true
 
 [node name="ElderRoot_2_ThermalRun" type="CharacterBody2D" parent="." unique_id=1579402961 instance=ExtResource("6_elder")]
@@ -514,5 +514,5 @@ position = Vector2(3232, 726)
 collision_layer = 0
 script = ExtResource("12_ysjde")
 topic_badge = "THERMAL RUN"
-dialogue_lines = Array[String](["Heads up—spikes hang from the coolant ceiling right ahead. Stick low across the bridges instead of spamming double jumps.", "Beyond the tunnel sit twin chasm buses, then the last wave before Byte's bay. Keep [D] ready for the finale!"])
+dialogue_lines = Array[String](["Heads up—spikes hang from the coolant ceiling right ahead. Stick low across the bridges instead of spamming double jumps.", "Beyond the tunnel sit twin chasm buses, then the last wave before Byte's bay. Keep [L] ready for the finale!"])
 auto_open_once = true

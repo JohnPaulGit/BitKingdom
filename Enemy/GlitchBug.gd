@@ -27,7 +27,7 @@ const HEALTH_SCRIPT_PATH: String = "res://Items/HealthPickup.gd"
 
 @export_group("Combat & Drops")
 @export var enemy_name: String = "Glitch Bug"
-@export var max_hp: int = 3
+@export var max_hp: int = 6
 @export var attack_damage: int = 1
 @export var knockback_force: float = 240.0
 @export var bits_dropped: int = 2

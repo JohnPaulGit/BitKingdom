@@ -125,7 +125,7 @@ func _sync_sector_sign_hints() -> void:
 	if sector_number == 1:
 		var hint3 := get_node_or_null("SignHints/Hint_3") as Label
 		if hint3 != null and "DEBUG NOVA" in hint3.text:
-			hint3.text = "[A] CURSOR SLASH  |  [SHIFT] DASH"
+			hint3.text = "[J] CURSOR SLASH  |  [SHIFT] DASH"
 
 
 # ==============================================================================
@@ -185,7 +185,7 @@ func _spawn_skill_module(skill_id: String, floor_pos: Vector2) -> void:
 	var is_ult: bool = skill_id == "debug_nova"
 	var accent: Color = Color("#FFC93C") if is_ult else Color("#2EC4B6")
 	var core_col: Color = Color("#FFE97D") if is_ult else Color("#7CF5FF")
-	var tag_text: String = "ULT MODULE: [D] NOVA" if is_ult else "SKILL MODULE: [S] BOLT"
+	var tag_text: String = "ULT MODULE: [L] NOVA" if is_ult else "SKILL MODULE: [K] BOLT"
 
 	var module := Area2D.new()
 	module.name = "SkillModule_%s" % skill_id
@@ -267,8 +267,8 @@ func _collect_skill_module(skill_id: String, module: Area2D, floor_pos: Vector2,
 			_patch.unlock_skill("data_bolt")
 		if _hud != null and _hud.has_method("show_skill_unlock_banner"):
 			_hud.show_skill_unlock_banner(
-				"SKILL UNLOCKED // [S] DATA BOLT",
-				"Press [S] to fire a long-range binary bolt across gaps and through Glitch Crates.",
+				"SKILL UNLOCKED // [K] DATA BOLT",
+				"Press [K] to fire a long-range binary bolt across gaps and through Glitch Crates.",
 				accent
 			)
 	elif skill_id == "debug_nova":
@@ -278,8 +278,8 @@ func _collect_skill_module(skill_id: String, module: Area2D, floor_pos: Vector2,
 			_patch.unlock_skill("debug_nova")
 		if _hud != null and _hud.has_method("show_skill_unlock_banner"):
 			_hud.show_skill_unlock_banner(
-				"ULTIMATE UNLOCKED // [D] DEBUG NOVA",
-				"Press [D] to unleash a wide-range shockwave with brief cast invulnerability.",
+				"ULTIMATE UNLOCKED // [L] DEBUG NOVA",
+				"Press [L] to unleash a wide-range shockwave with brief cast invulnerability.",
 				accent
 			)
 

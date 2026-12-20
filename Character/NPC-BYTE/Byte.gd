@@ -79,7 +79,7 @@ func _input(event: InputEvent) -> void:
 				if _shop_open:
 					_set_shop_open(false)
 					get_viewport().set_input_as_handled()
-			KEY_A, KEY_S, KEY_D, KEY_W, KEY_SHIFT, KEY_SPACE:
+			KEY_A, KEY_S, KEY_D, KEY_W, KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN, KEY_J, KEY_K, KEY_L, KEY_SHIFT, KEY_SPACE:
 				if _shop_open:
 					get_viewport().set_input_as_handled()
 

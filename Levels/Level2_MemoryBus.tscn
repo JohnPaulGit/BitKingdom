@@ -45,7 +45,7 @@ horizontal_alignment = 1
 
 [node name="ElderRoot_Intro" parent="." unique_id=1205000201 instance=ExtResource("6_elder")]
 position = Vector2(472, 724)
-dialogue_lines = Array[String](["Welcome to the Memory Bus, Patch. Null Drones now patrol the airways above the gaps.", "Watch for their red aim lasers—once the beam locks gold, jump or dash clear of the Error Orb.", "Grab the Data Bolt module just ahead! Press [S] to snipe hovering drones and smash distant Glitch Crates."])
+dialogue_lines = Array[String](["Welcome to the Memory Bus, Patch. Null Drones now patrol the airways above the gaps.", "Watch for their red aim lasers—once the beam locks gold, jump or dash clear of the Error Orb.", "Grab the Data Bolt module just ahead! Press [K] to snipe hovering drones and smash distant Glitch Crates."])
 auto_open_once = true
 
 [node name="Byte" parent="." unique_id=1205000202 instance=ExtResource("7_byte")]

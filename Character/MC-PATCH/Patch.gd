@@ -28,7 +28,7 @@ signal died
 @export var dash_cancel_min_time: float = 0.06
 @export var dash_cancel_invuln_cap: float = 0.16
 
-@export_group("Skill 1 - Cursor Slash (A)")
+@export_group("Skill 1 - Cursor Slash (J)")
 @export var slash_min_damage: int = 1
 @export var slash_max_damage: int = 3
 @export var slash_cooldown: float = 0.32
@@ -36,7 +36,7 @@ signal died
 @export var slash_radius: float = 96.0
 @export var slash_visible_time: float = 0.22
 
-@export_group("Skill 2 - Data Bolt (S)")
+@export_group("Skill 2 - Data Bolt (K)")
 @export var bolt_min_damage: int = 1
 @export var bolt_max_damage: int = 2
 @export var bolt_cooldown: float = 1.85
@@ -46,7 +46,7 @@ signal died
 @export var bolt_turn_rate: float = 10.0
 @export var bolt_max_active: int = 2
 
-@export_group("Ultimate - Debug Nova (D)")
+@export_group("Ultimate - Debug Nova (L)")
 @export var nova_min_damage: int = 5
 @export var nova_max_damage: int = 8
 @export var nova_cooldown: float = 9.00
@@ -216,25 +216,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	if is_dropping_in or is_dead or controls_locked:
 		return
 
-	if event.is_action_pressed("ui_accept") and not event.is_echo():
+	if event.is_action_pressed("jump") and not event.is_echo():
 		_jump_queued = true
-
-	if event is InputEventKey and event.pressed and not event.echo:
-		match event.physical_keycode:
-			KEY_SHIFT:
-				_dash_queued = true
-			KEY_A:
-				_slash_queued = true
-			KEY_S:
-				_bolt_queued = true
-			KEY_D:
-				_nova_queued = true
-	elif InputMap.has_action("dash") and event.is_action_pressed("dash"):
+	if event.is_action_pressed("dash") and not event.is_echo():
 		_dash_queued = true
-
+	if event.is_action_pressed("skill_slash") and not event.is_echo():
+		_slash_queued = true
+	if event.is_action_pressed("skill_bolt") and not event.is_echo():
+		_bolt_queued = true
+	if event.is_action_pressed("skill_nova") and not event.is_echo():
+		_nova_queued = true
 
 func _handle_movement(delta: float) -> void:
-	var dir: float = Input.get_axis("ui_left", "ui_right")
+	var dir: float = Input.get_axis("move_left", "move_right")
 	if dir != 0.0:
 		facing = 1 if dir > 0.0 else -1
 		sprite.flip_h = facing < 0
@@ -286,7 +280,7 @@ func unlock_skill(skill_id: String) -> void:
 
 
 # ==============================================================================
-# 6. ACTIONS & SKILLS (Double Jump, Dash, Slash [A], Data Bolt [S], Nova [D])
+# 6. ACTIONS & SKILLS (Double Jump, Dash, Slash [J], Data Bolt [K], Nova [L])
 # ==============================================================================
 const PATCH_TOKENS: Array[String] = ["0", "1", "01", "10", "11", "0x1", "FIX"]
 
@@ -391,7 +385,7 @@ func _try_dash_cancel_attack() -> bool:
 		invuln_timer = minf(invuln_timer, dash_cancel_invuln_cap)
 
 	# Allow turning on cancel for dash-through back-slashes
-	var input_dir: float = Input.get_axis("ui_left", "ui_right")
+	var input_dir: float = Input.get_axis("move_left", "move_right")
 	if input_dir != 0.0:
 		facing = 1 if input_dir > 0.0 else -1
 		sprite.flip_h = facing < 0

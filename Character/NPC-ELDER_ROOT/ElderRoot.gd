@@ -9,7 +9,7 @@ const ELDER_PORTRAIT_PATH: String = "res://Assets/ElderRoot_Frames.svg"
 @export var topic_badge: String = "GUIDE"
 @export_multiline var dialogue_lines: Array[String] = [
 	"Welcome to Boot Meadow, Patch! Lord Glitch's corruption is spreading fast.",
-	"Use [A] Cursor Slash to patch the Glitch Bugs, or [Shift] to Dash through attacks.",
+	"Use [J] Cursor Slash to patch the Glitch Bugs, or [Shift] to Dash through attacks.",
 	"Find Skill Modules in deeper sectors, and spend Bits with Byte!"
 ]
 @export var auto_open_once: bool = false
@@ -18,8 +18,9 @@ const ELDER_PORTRAIT_PATH: String = "res://Assets/ElderRoot_Frames.svg"
 
 # Highlighted tokens rendered as bright keycaps inside the dialogue box
 const KEYCAP_TOKENS: Array[String] = [
-	"[←]", "[→]", "[← / →]", "[Left/Right]", "[Space]", "[Shift]",
-	"[A]", "[S]", "[D]", "[E]", "[Esc]", "[1]", "[2]", "[3]",
+	"[←]", "[→]", "[↑]", "[← / →]", "[Left/Right]", "[A]", "[D]", "[A/D]", "[A / D]",
+	"[W]", "[W/↑]", "[Space]", "[W/Space]", "[W / Space]", "[W / ↑ / Space]", "[Shift]",
+	"[J]", "[K]", "[L]", "[J/K/L]", "[S]", "[E]", "[Esc]", "[1]", "[2]", "[3]",
 ]
 
 # ==============================================================================
@@ -95,7 +96,7 @@ func _input(event: InputEvent) -> void:
 		elif _is_talking and event.physical_keycode == KEY_ESCAPE:
 			_close_dialogue()
 			get_viewport().set_input_as_handled()
-		elif _is_talking and event.physical_keycode in [KEY_A, KEY_S, KEY_D, KEY_SHIFT]:
+		elif _is_talking and event.physical_keycode in [KEY_A, KEY_S, KEY_D, KEY_W, KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN, KEY_J, KEY_K, KEY_L, KEY_SHIFT]:
 			get_viewport().set_input_as_handled()
 
 

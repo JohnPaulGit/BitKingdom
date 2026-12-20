@@ -20,7 +20,7 @@ const DRONE_SVG_PATH: String = "res://Assets/NullDrone.svg"
 
 @export_group("Combat & Telegraph")
 @export var enemy_name: String = "Null Drone"
-@export var max_hp: int = 4
+@export var max_hp: int = 8
 @export var orb_damage: int = 1
 @export var detect_range: float = 490.0
 @export var fire_cooldown: float = 2.35
