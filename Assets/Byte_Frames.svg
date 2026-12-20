@@ -1,0 +1,338 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8192 2560" width="8192" height="2560">
+  <g transform="translate(0, 0)">
+    <g transform="translate(256, 414) scale(1.01, 0.99)">
+      <rect x="-60" y="-128" width="120" height="74" rx="22" fill="#8B5E3C" />
+      <rect x="-64" y="-102" width="21" height="44" rx="10.5" transform="rotate(2 -53.5 -96)" fill="#F3CFAE" />
+      <rect x="43" y="-102" width="21" height="44" rx="10.5" transform="rotate(-12 53.5 -96)" fill="#F3CFAE" />
+      <ellipse cx="-21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="0" cy="-74" rx="48" ry="56" fill="#FF8A3D" />
+      <circle cx="0" cy="-72" r="16" fill="#FFC93C" />
+      <circle cx="0" cy="-162" r="41" fill="#F3CFAE" />
+      <path d="M -41 -166 A 41 41 0 0 1 41 -166 Z" fill="#2EC4B6" />
+      <rect x="-46" y="-170" width="92" height="10" rx="5" fill="#2EC4B6" />
+      <circle cx="-14" cy="-153" r="4.8" fill="#5C3D28" /><circle cx="14" cy="-153" r="4.8" fill="#5C3D28" />
+      <circle cx="0" cy="-145" r="3.8" fill="#FF8A3D" />
+      <path d="M -12 -136 Q 0 -127 12 -136" fill="none" stroke="#5C3D28" stroke-width="4" stroke-linecap="round" />
+    </g>
+    <g transform="translate(348, 296)">
+      <ellipse cx="0" cy="0" rx="13.0" ry="14" fill="#FFC93C" />
+      <polygon points="0,-28 4,-21 0,-14 -4,-21" fill="#2EC4B6" /><polygon points="22,-4 27,0 22,4 17,0" fill="#2EC4B6" />
+    </g>
+  </g>
+  <g transform="translate(512, 0)">
+    <g transform="translate(256, 412) scale(1.00, 1.00)">
+      <rect x="-60" y="-128" width="120" height="74" rx="22" fill="#8B5E3C" />
+      <rect x="-64" y="-102" width="21" height="44" rx="10.5" transform="rotate(1 -53.5 -96)" fill="#F3CFAE" />
+      <rect x="43" y="-102" width="21" height="44" rx="10.5" transform="rotate(-16 53.5 -96)" fill="#F3CFAE" />
+      <ellipse cx="-21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="0" cy="-74" rx="48" ry="56" fill="#FF8A3D" />
+      <circle cx="0" cy="-72" r="16" fill="#FFC93C" />
+      <circle cx="0" cy="-162" r="41" fill="#F3CFAE" />
+      <path d="M -41 -166 A 41 41 0 0 1 41 -166 Z" fill="#2EC4B6" />
+      <rect x="-46" y="-170" width="92" height="10" rx="5" fill="#2EC4B6" />
+      <circle cx="-14" cy="-153" r="4.8" fill="#5C3D28" /><circle cx="14" cy="-153" r="4.8" fill="#5C3D28" />
+      <circle cx="0" cy="-145" r="3.8" fill="#FF8A3D" />
+      <path d="M -12 -136 Q 0 -127 12 -136" fill="none" stroke="#5C3D28" stroke-width="4" stroke-linecap="round" />
+    </g>
+    <g transform="translate(348, 282)">
+      <ellipse cx="0" cy="0" rx="10.5" ry="14" fill="#FFC93C" />
+      <polygon points="0,-28 4,-21 0,-14 -4,-21" fill="#2EC4B6" /><polygon points="22,-4 27,0 22,4 17,0" fill="#2EC4B6" />
+    </g>
+  </g>
+  <g transform="translate(1024, 0)">
+    <g transform="translate(256, 410) scale(0.99, 1.01)">
+      <rect x="-60" y="-128" width="120" height="74" rx="22" fill="#8B5E3C" />
+      <rect x="-64" y="-102" width="21" height="44" rx="10.5" transform="rotate(-1 -53.5 -96)" fill="#F3CFAE" />
+      <rect x="43" y="-102" width="21" height="44" rx="10.5" transform="rotate(-20 53.5 -96)" fill="#F3CFAE" />
+      <ellipse cx="-21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="0" cy="-74" rx="48" ry="56" fill="#FF8A3D" />
+      <circle cx="0" cy="-72" r="16" fill="#FFC93C" />
+      <circle cx="0" cy="-162" r="41" fill="#F3CFAE" />
+      <path d="M -41 -166 A 41 41 0 0 1 41 -166 Z" fill="#2EC4B6" />
+      <rect x="-46" y="-170" width="92" height="10" rx="5" fill="#2EC4B6" />
+      <circle cx="-14" cy="-153" r="4.8" fill="#5C3D28" /><circle cx="14" cy="-153" r="4.8" fill="#5C3D28" />
+      <circle cx="0" cy="-145" r="3.8" fill="#FF8A3D" />
+      <path d="M -12 -136 Q 0 -127 12 -136" fill="none" stroke="#5C3D28" stroke-width="4" stroke-linecap="round" />
+    </g>
+    <g transform="translate(348, 268)">
+      <ellipse cx="0" cy="0" rx="6.0" ry="14" fill="#FFC93C" />
+      <polygon points="0,-28 4,-21 0,-14 -4,-21" fill="#2EC4B6" /><polygon points="22,-4 27,0 22,4 17,0" fill="#2EC4B6" />
+    </g>
+  </g>
+  <g transform="translate(1536, 0)">
+    <g transform="translate(256, 412) scale(1.00, 1.00)">
+      <rect x="-60" y="-128" width="120" height="74" rx="22" fill="#8B5E3C" />
+      <rect x="-64" y="-102" width="21" height="44" rx="10.5" transform="rotate(1 -53.5 -96)" fill="#F3CFAE" />
+      <rect x="43" y="-102" width="21" height="44" rx="10.5" transform="rotate(-16 53.5 -96)" fill="#F3CFAE" />
+      <ellipse cx="-21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="0" cy="-74" rx="48" ry="56" fill="#FF8A3D" />
+      <circle cx="0" cy="-72" r="16" fill="#FFC93C" />
+      <circle cx="0" cy="-162" r="41" fill="#F3CFAE" />
+      <path d="M -41 -166 A 41 41 0 0 1 41 -166 Z" fill="#2EC4B6" />
+      <rect x="-46" y="-170" width="92" height="10" rx="5" fill="#2EC4B6" />
+      <circle cx="-14" cy="-153" r="4.8" fill="#5C3D28" /><circle cx="14" cy="-153" r="4.8" fill="#5C3D28" />
+      <circle cx="0" cy="-145" r="3.8" fill="#FF8A3D" />
+      <path d="M -12 -136 Q 0 -127 12 -136" fill="none" stroke="#5C3D28" stroke-width="4" stroke-linecap="round" />
+    </g>
+    <g transform="translate(348, 256)">
+      <ellipse cx="0" cy="0" rx="10.5" ry="14" fill="#FFC93C" />
+      <polygon points="0,-28 4,-21 0,-14 -4,-21" fill="#2EC4B6" /><polygon points="22,-4 27,0 22,4 17,0" fill="#2EC4B6" />
+    </g>
+  </g>
+  <g transform="translate(2048, 0)">
+    <g transform="translate(256, 414) scale(1.01, 0.99)">
+      <rect x="-60" y="-128" width="120" height="74" rx="22" fill="#8B5E3C" />
+      <rect x="-64" y="-102" width="21" height="44" rx="10.5" transform="rotate(2 -53.5 -96)" fill="#F3CFAE" />
+      <rect x="43" y="-102" width="21" height="44" rx="10.5" transform="rotate(-12 53.5 -96)" fill="#F3CFAE" />
+      <ellipse cx="-21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="0" cy="-74" rx="48" ry="56" fill="#FF8A3D" />
+      <circle cx="0" cy="-72" r="16" fill="#FFC93C" />
+      <circle cx="0" cy="-162" r="41" fill="#F3CFAE" />
+      <path d="M -41 -166 A 41 41 0 0 1 41 -166 Z" fill="#2EC4B6" />
+      <rect x="-46" y="-170" width="92" height="10" rx="5" fill="#2EC4B6" />
+      <circle cx="-14" cy="-153" r="4.8" fill="#5C3D28" /><circle cx="14" cy="-153" r="4.8" fill="#5C3D28" />
+      <circle cx="0" cy="-145" r="3.8" fill="#FF8A3D" />
+      <path d="M -12 -136 Q 0 -127 12 -136" fill="none" stroke="#5C3D28" stroke-width="4" stroke-linecap="round" />
+    </g>
+    <g transform="translate(348, 250)">
+      <ellipse cx="0" cy="0" rx="13.0" ry="14" fill="#FFC93C" />
+      <polygon points="0,-28 4,-21 0,-14 -4,-21" fill="#2EC4B6" /><polygon points="22,-4 27,0 22,4 17,0" fill="#2EC4B6" />
+    </g>
+  </g>
+  <g transform="translate(2560, 0)">
+    <g transform="translate(256, 413) scale(1.00, 1.00)">
+      <rect x="-60" y="-128" width="120" height="74" rx="22" fill="#8B5E3C" />
+      <rect x="-64" y="-102" width="21" height="44" rx="10.5" transform="rotate(1 -53.5 -96)" fill="#F3CFAE" />
+      <rect x="43" y="-102" width="21" height="44" rx="10.5" transform="rotate(-10 53.5 -96)" fill="#F3CFAE" />
+      <ellipse cx="-21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="0" cy="-74" rx="48" ry="56" fill="#FF8A3D" />
+      <circle cx="0" cy="-72" r="16" fill="#FFC93C" />
+      <circle cx="0" cy="-162" r="41" fill="#F3CFAE" />
+      <path d="M -41 -166 A 41 41 0 0 1 41 -166 Z" fill="#2EC4B6" />
+      <rect x="-46" y="-170" width="92" height="10" rx="5" fill="#2EC4B6" />
+      <circle cx="-14" cy="-153" r="4.8" fill="#5C3D28" /><circle cx="14" cy="-153" r="4.8" fill="#5C3D28" />
+      <circle cx="0" cy="-145" r="3.8" fill="#FF8A3D" />
+      <path d="M -12 -136 Q 0 -127 12 -136" fill="none" stroke="#5C3D28" stroke-width="4" stroke-linecap="round" />
+    </g>
+    <g transform="translate(348, 256)">
+      <ellipse cx="0" cy="0" rx="10.5" ry="14" fill="#FFC93C" />
+      <polygon points="0,-28 4,-21 0,-14 -4,-21" fill="#2EC4B6" /><polygon points="22,-4 27,0 22,4 17,0" fill="#2EC4B6" />
+    </g>
+  </g>
+  <g transform="translate(3072, 0)">
+    <g transform="translate(256, 411) scale(0.99, 1.01)">
+      <rect x="-60" y="-128" width="120" height="74" rx="22" fill="#8B5E3C" />
+      <rect x="-64" y="-102" width="21" height="44" rx="10.5" transform="rotate(-1 -53.5 -96)" fill="#F3CFAE" />
+      <rect x="43" y="-102" width="21" height="44" rx="10.5" transform="rotate(-8 53.5 -96)" fill="#F3CFAE" />
+      <ellipse cx="-21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="0" cy="-74" rx="48" ry="56" fill="#FF8A3D" />
+      <circle cx="0" cy="-72" r="16" fill="#FFC93C" />
+      <circle cx="0" cy="-162" r="41" fill="#F3CFAE" />
+      <path d="M -41 -166 A 41 41 0 0 1 41 -166 Z" fill="#2EC4B6" />
+      <rect x="-46" y="-170" width="92" height="10" rx="5" fill="#2EC4B6" />
+      <circle cx="-14" cy="-153" r="4.8" fill="#5C3D28" /><circle cx="14" cy="-153" r="4.8" fill="#5C3D28" />
+      <circle cx="0" cy="-145" r="3.8" fill="#FF8A3D" />
+      <path d="M -12 -136 Q 0 -127 12 -136" fill="none" stroke="#5C3D28" stroke-width="4" stroke-linecap="round" />
+    </g>
+    <g transform="translate(348, 268)">
+      <ellipse cx="0" cy="0" rx="6.0" ry="14" fill="#FFC93C" />
+      <polygon points="0,-28 4,-21 0,-14 -4,-21" fill="#2EC4B6" /><polygon points="22,-4 27,0 22,4 17,0" fill="#2EC4B6" />
+    </g>
+  </g>
+  <g transform="translate(3584, 0)">
+    <g transform="translate(256, 413) scale(1.00, 1.00)">
+      <rect x="-60" y="-128" width="120" height="74" rx="22" fill="#8B5E3C" />
+      <rect x="-64" y="-102" width="21" height="44" rx="10.5" transform="rotate(1 -53.5 -96)" fill="#F3CFAE" />
+      <rect x="43" y="-102" width="21" height="44" rx="10.5" transform="rotate(-10 53.5 -96)" fill="#F3CFAE" />
+      <ellipse cx="-21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="0" cy="-74" rx="48" ry="56" fill="#FF8A3D" />
+      <circle cx="0" cy="-72" r="16" fill="#FFC93C" />
+      <circle cx="0" cy="-162" r="41" fill="#F3CFAE" />
+      <path d="M -41 -166 A 41 41 0 0 1 41 -166 Z" fill="#2EC4B6" />
+      <rect x="-46" y="-170" width="92" height="10" rx="5" fill="#2EC4B6" />
+      <rect x="-21" y="-154" width="13" height="4" rx="2" fill="#5C3D28" /><rect x="8" y="-154" width="13" height="4" rx="2" fill="#5C3D28" />
+      <circle cx="0" cy="-145" r="3.8" fill="#FF8A3D" />
+      <path d="M -12 -136 Q 0 -127 12 -136" fill="none" stroke="#5C3D28" stroke-width="4" stroke-linecap="round" />
+    </g>
+    <g transform="translate(348, 282)">
+      <ellipse cx="0" cy="0" rx="10.5" ry="14" fill="#FFC93C" />
+      <polygon points="0,-28 4,-21 0,-14 -4,-21" fill="#2EC4B6" /><polygon points="22,-4 27,0 22,4 17,0" fill="#2EC4B6" />
+    </g>
+  </g>
+  <g transform="translate(4096, 0)">
+    <g transform="translate(256, 414) scale(1.01, 0.99)">
+      <rect x="-60" y="-128" width="120" height="74" rx="22" fill="#8B5E3C" />
+      <rect x="-64" y="-102" width="21" height="44" rx="10.5" transform="rotate(2 -53.5 -96)" fill="#F3CFAE" />
+      <rect x="43" y="-102" width="21" height="44" rx="10.5" transform="rotate(-12 53.5 -96)" fill="#F3CFAE" />
+      <ellipse cx="-21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="0" cy="-74" rx="48" ry="56" fill="#FF8A3D" />
+      <circle cx="0" cy="-72" r="16" fill="#FFC93C" />
+      <circle cx="0" cy="-162" r="41" fill="#F3CFAE" />
+      <path d="M -41 -166 A 41 41 0 0 1 41 -166 Z" fill="#2EC4B6" />
+      <rect x="-46" y="-170" width="92" height="10" rx="5" fill="#2EC4B6" />
+      <circle cx="-14" cy="-153" r="4.8" fill="#5C3D28" /><circle cx="14" cy="-153" r="4.8" fill="#5C3D28" />
+      <circle cx="0" cy="-145" r="3.8" fill="#FF8A3D" />
+      <path d="M -12 -136 Q 0 -127 12 -136" fill="none" stroke="#5C3D28" stroke-width="4" stroke-linecap="round" />
+    </g>
+    <g transform="translate(348, 296)">
+      <ellipse cx="0" cy="0" rx="13.0" ry="14" fill="#FFC93C" />
+      <polygon points="0,-28 4,-21 0,-14 -4,-21" fill="#2EC4B6" /><polygon points="22,-4 27,0 22,4 17,0" fill="#2EC4B6" />
+    </g>
+  </g>
+  <g transform="translate(4608, 0)">
+    <g transform="translate(256, 412) scale(1.00, 1.00)">
+      <rect x="-60" y="-128" width="120" height="74" rx="22" fill="#8B5E3C" />
+      <rect x="-64" y="-102" width="21" height="44" rx="10.5" transform="rotate(1 -53.5 -96)" fill="#F3CFAE" />
+      <rect x="43" y="-102" width="21" height="44" rx="10.5" transform="rotate(-16 53.5 -96)" fill="#F3CFAE" />
+      <ellipse cx="-21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="0" cy="-74" rx="48" ry="56" fill="#FF8A3D" />
+      <circle cx="0" cy="-72" r="16" fill="#FFC93C" />
+      <circle cx="0" cy="-162" r="41" fill="#F3CFAE" />
+      <path d="M -41 -166 A 41 41 0 0 1 41 -166 Z" fill="#2EC4B6" />
+      <rect x="-46" y="-170" width="92" height="10" rx="5" fill="#2EC4B6" />
+      <circle cx="-14" cy="-153" r="4.8" fill="#5C3D28" /><circle cx="14" cy="-153" r="4.8" fill="#5C3D28" />
+      <circle cx="0" cy="-145" r="3.8" fill="#FF8A3D" />
+      <path d="M -12 -136 Q 0 -127 12 -136" fill="none" stroke="#5C3D28" stroke-width="4" stroke-linecap="round" />
+    </g>
+    <g transform="translate(348, 282)">
+      <ellipse cx="0" cy="0" rx="10.5" ry="14" fill="#FFC93C" />
+      <polygon points="0,-28 4,-21 0,-14 -4,-21" fill="#2EC4B6" /><polygon points="22,-4 27,0 22,4 17,0" fill="#2EC4B6" />
+    </g>
+  </g>
+  <g transform="translate(5120, 0)">
+    <g transform="translate(256, 410) scale(0.99, 1.01)">
+      <rect x="-60" y="-128" width="120" height="74" rx="22" fill="#8B5E3C" />
+      <rect x="-64" y="-102" width="21" height="44" rx="10.5" transform="rotate(-1 -53.5 -96)" fill="#F3CFAE" />
+      <rect x="43" y="-102" width="21" height="44" rx="10.5" transform="rotate(-20 53.5 -96)" fill="#F3CFAE" />
+      <ellipse cx="-21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="0" cy="-74" rx="48" ry="56" fill="#FF8A3D" />
+      <circle cx="0" cy="-72" r="16" fill="#FFC93C" />
+      <circle cx="0" cy="-162" r="41" fill="#F3CFAE" />
+      <path d="M -41 -166 A 41 41 0 0 1 41 -166 Z" fill="#2EC4B6" />
+      <rect x="-46" y="-170" width="92" height="10" rx="5" fill="#2EC4B6" />
+      <circle cx="-14" cy="-153" r="4.8" fill="#5C3D28" /><circle cx="14" cy="-153" r="4.8" fill="#5C3D28" />
+      <circle cx="0" cy="-145" r="3.8" fill="#FF8A3D" />
+      <path d="M -12 -136 Q 0 -127 12 -136" fill="none" stroke="#5C3D28" stroke-width="4" stroke-linecap="round" />
+    </g>
+    <g transform="translate(348, 268)">
+      <ellipse cx="0" cy="0" rx="6.0" ry="14" fill="#FFC93C" />
+      <polygon points="0,-28 4,-21 0,-14 -4,-21" fill="#2EC4B6" /><polygon points="22,-4 27,0 22,4 17,0" fill="#2EC4B6" />
+    </g>
+  </g>
+  <g transform="translate(5632, 0)">
+    <g transform="translate(256, 412) scale(1.00, 1.00)">
+      <rect x="-60" y="-128" width="120" height="74" rx="22" fill="#8B5E3C" />
+      <rect x="-64" y="-102" width="21" height="44" rx="10.5" transform="rotate(1 -53.5 -96)" fill="#F3CFAE" />
+      <rect x="43" y="-102" width="21" height="44" rx="10.5" transform="rotate(-16 53.5 -96)" fill="#F3CFAE" />
+      <ellipse cx="-21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="0" cy="-74" rx="48" ry="56" fill="#FF8A3D" />
+      <circle cx="0" cy="-72" r="16" fill="#FFC93C" />
+      <circle cx="0" cy="-162" r="41" fill="#F3CFAE" />
+      <path d="M -41 -166 A 41 41 0 0 1 41 -166 Z" fill="#2EC4B6" />
+      <rect x="-46" y="-170" width="92" height="10" rx="5" fill="#2EC4B6" />
+      <circle cx="-14" cy="-153" r="4.8" fill="#5C3D28" /><circle cx="14" cy="-153" r="4.8" fill="#5C3D28" />
+      <circle cx="0" cy="-145" r="3.8" fill="#FF8A3D" />
+      <path d="M -12 -136 Q 0 -127 12 -136" fill="none" stroke="#5C3D28" stroke-width="4" stroke-linecap="round" />
+    </g>
+    <g transform="translate(348, 256)">
+      <ellipse cx="0" cy="0" rx="10.5" ry="14" fill="#FFC93C" />
+      <polygon points="0,-28 4,-21 0,-14 -4,-21" fill="#2EC4B6" /><polygon points="22,-4 27,0 22,4 17,0" fill="#2EC4B6" />
+    </g>
+  </g>
+  <g transform="translate(6144, 0)">
+    <g transform="translate(256, 414) scale(1.01, 0.99)">
+      <rect x="-60" y="-128" width="120" height="74" rx="22" fill="#8B5E3C" />
+      <rect x="-64" y="-102" width="21" height="44" rx="10.5" transform="rotate(2 -53.5 -96)" fill="#F3CFAE" />
+      <rect x="43" y="-102" width="21" height="44" rx="10.5" transform="rotate(-12 53.5 -96)" fill="#F3CFAE" />
+      <ellipse cx="-21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="0" cy="-74" rx="48" ry="56" fill="#FF8A3D" />
+      <circle cx="0" cy="-72" r="16" fill="#FFC93C" />
+      <circle cx="0" cy="-162" r="41" fill="#F3CFAE" />
+      <path d="M -41 -166 A 41 41 0 0 1 41 -166 Z" fill="#2EC4B6" />
+      <rect x="-46" y="-170" width="92" height="10" rx="5" fill="#2EC4B6" />
+      <circle cx="-14" cy="-153" r="4.8" fill="#5C3D28" /><circle cx="14" cy="-153" r="4.8" fill="#5C3D28" />
+      <circle cx="0" cy="-145" r="3.8" fill="#FF8A3D" />
+      <path d="M -12 -136 Q 0 -127 12 -136" fill="none" stroke="#5C3D28" stroke-width="4" stroke-linecap="round" />
+    </g>
+    <g transform="translate(348, 250)">
+      <ellipse cx="0" cy="0" rx="13.0" ry="14" fill="#FFC93C" />
+      <polygon points="0,-28 4,-21 0,-14 -4,-21" fill="#2EC4B6" /><polygon points="22,-4 27,0 22,4 17,0" fill="#2EC4B6" />
+    </g>
+  </g>
+  <g transform="translate(6656, 0)">
+    <g transform="translate(256, 413) scale(1.00, 1.00)">
+      <rect x="-60" y="-128" width="120" height="74" rx="22" fill="#8B5E3C" />
+      <rect x="-64" y="-102" width="21" height="44" rx="10.5" transform="rotate(1 -53.5 -96)" fill="#F3CFAE" />
+      <rect x="43" y="-102" width="21" height="44" rx="10.5" transform="rotate(-10 53.5 -96)" fill="#F3CFAE" />
+      <ellipse cx="-21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="0" cy="-74" rx="48" ry="56" fill="#FF8A3D" />
+      <circle cx="0" cy="-72" r="16" fill="#FFC93C" />
+      <circle cx="0" cy="-162" r="41" fill="#F3CFAE" />
+      <path d="M -41 -166 A 41 41 0 0 1 41 -166 Z" fill="#2EC4B6" />
+      <rect x="-46" y="-170" width="92" height="10" rx="5" fill="#2EC4B6" />
+      <circle cx="-14" cy="-153" r="4.8" fill="#5C3D28" /><circle cx="14" cy="-153" r="4.8" fill="#5C3D28" />
+      <circle cx="0" cy="-145" r="3.8" fill="#FF8A3D" />
+      <path d="M -12 -136 Q 0 -127 12 -136" fill="none" stroke="#5C3D28" stroke-width="4" stroke-linecap="round" />
+    </g>
+    <g transform="translate(348, 256)">
+      <ellipse cx="0" cy="0" rx="10.5" ry="14" fill="#FFC93C" />
+      <polygon points="0,-28 4,-21 0,-14 -4,-21" fill="#2EC4B6" /><polygon points="22,-4 27,0 22,4 17,0" fill="#2EC4B6" />
+    </g>
+  </g>
+  <g transform="translate(7168, 0)">
+    <g transform="translate(256, 411) scale(0.99, 1.01)">
+      <rect x="-60" y="-128" width="120" height="74" rx="22" fill="#8B5E3C" />
+      <rect x="-64" y="-102" width="21" height="44" rx="10.5" transform="rotate(-1 -53.5 -96)" fill="#F3CFAE" />
+      <rect x="43" y="-102" width="21" height="44" rx="10.5" transform="rotate(-8 53.5 -96)" fill="#F3CFAE" />
+      <ellipse cx="-21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="0" cy="-74" rx="48" ry="56" fill="#FF8A3D" />
+      <circle cx="0" cy="-72" r="16" fill="#FFC93C" />
+      <circle cx="0" cy="-162" r="41" fill="#F3CFAE" />
+      <path d="M -41 -166 A 41 41 0 0 1 41 -166 Z" fill="#2EC4B6" />
+      <rect x="-46" y="-170" width="92" height="10" rx="5" fill="#2EC4B6" />
+      <circle cx="-14" cy="-153" r="4.8" fill="#5C3D28" /><circle cx="14" cy="-153" r="4.8" fill="#5C3D28" />
+      <circle cx="0" cy="-145" r="3.8" fill="#FF8A3D" />
+      <path d="M -12 -136 Q 0 -127 12 -136" fill="none" stroke="#5C3D28" stroke-width="4" stroke-linecap="round" />
+    </g>
+    <g transform="translate(348, 268)">
+      <ellipse cx="0" cy="0" rx="6.0" ry="14" fill="#FFC93C" />
+      <polygon points="0,-28 4,-21 0,-14 -4,-21" fill="#2EC4B6" /><polygon points="22,-4 27,0 22,4 17,0" fill="#2EC4B6" />
+    </g>
+  </g>
+  <g transform="translate(7680, 0)">
+    <g transform="translate(256, 413) scale(1.00, 1.00)">
+      <rect x="-60" y="-128" width="120" height="74" rx="22" fill="#8B5E3C" />
+      <rect x="-64" y="-102" width="21" height="44" rx="10.5" transform="rotate(1 -53.5 -96)" fill="#F3CFAE" />
+      <rect x="43" y="-102" width="21" height="44" rx="10.5" transform="rotate(-10 53.5 -96)" fill="#F3CFAE" />
+      <ellipse cx="-21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="21" cy="-9" rx="18" ry="9" fill="#8B5E3C" />
+      <ellipse cx="0" cy="-74" rx="48" ry="56" fill="#FF8A3D" />
+      <circle cx="0" cy="-72" r="16" fill="#FFC93C" />
+      <circle cx="0" cy="-162" r="41" fill="#F3CFAE" />
+      <path d="M -41 -166 A 41 41 0 0 1 41 -166 Z" fill="#2EC4B6" />
+      <rect x="-46" y="-170" width="92" height="10" rx="5" fill="#2EC4B6" />
+      <rect x="-21" y="-154" width="13" height="4" rx="2" fill="#5C3D28" /><rect x="8" y="-154" width="13" height="4" rx="2" fill="#5C3D28" />
+      <circle cx="0" cy="-145" r="3.8" fill="#FF8A3D" />
+      <path d="M -12 -136 Q 0 -127 12 -136" fill="none" stroke="#5C3D28" stroke-width="4" stroke-linecap="round" />
+    </g>
+    <g transform="translate(348, 282)">
+      <ellipse cx="0" cy="0" rx="10.5" ry="14" fill="#FFC93C" />
+      <polygon points="0,-28 4,-21 0,-14 -4,-21" fill="#2EC4B6" /><polygon points="22,-4 27,0 22,4 17,0" fill="#2EC4B6" />
+    </g>
+  </g>
+</svg>

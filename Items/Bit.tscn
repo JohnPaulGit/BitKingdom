@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://bn7fo62r5x864"]
+
+[ext_resource type="Script" uid="uid://bhrup4s34m58o" path="res://Items/Bit.gd" id="1_bit"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_c7y26"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_bit"]
+radius = 18.0
+
+[node name="Bit" type="Area2D" unique_id=136815470]
+script = ExtResource("1_bit")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1505829793]
+texture_filter = 2
+scale = Vector2(0.36, 0.36)
+sprite_frames = SubResource("SpriteFrames_c7y26")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=71415055]
+shape = SubResource("CircleShape2D_bit")

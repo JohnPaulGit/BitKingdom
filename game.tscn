@@ -1,0 +1,53 @@
+[gd_scene format=3 uid="uid://l7r4g82ip5dv"]
+
+[ext_resource type="PackedScene" uid="uid://detxrfl3k3am5" path="res://Character/MC-PATCH/Patch.tscn" id="1_patch"]
+[ext_resource type="Script" uid="uid://bwpoa8vkiv8wc" path="res://UI/HUD.gd" id="2_e2o6t"]
+[ext_resource type="PackedScene" uid="uid://bcooxpou64ln1" path="res://Enemy/GlitchBug.tscn" id="3_feb5d"]
+[ext_resource type="PackedScene" uid="uid://blwh45olg6ffv" path="res://Character/NPC-ELDER_ROOT/ElderRoot.tscn" id="4_fc0e3"]
+[ext_resource type="PackedScene" uid="uid://b2mel8kgufkoe" path="res://Character/NPC-BYTE/Byte.tscn" id="5_7jktm"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
+size = Vector2(1806, 64)
+
+[node name="Game" type="Node2D" unique_id=2041300313]
+
+[node name="Floor" type="StaticBody2D" parent="." unique_id=1198987748]
+position = Vector2(576, 520)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor" unique_id=1691713583]
+position = Vector2(-103, 0)
+shape = SubResource("RectangleShape2D_floor")
+
+[node name="ColorRect" type="ColorRect" parent="Floor" unique_id=699003464]
+offset_left = -1006.0
+offset_top = -32.0
+offset_right = 800.0
+offset_bottom = 32.0
+color = Color(0.18, 0.22, 0.3, 1)
+
+[node name="Byte" parent="." unique_id=1750587066 instance=ExtResource("5_7jktm")]
+position = Vector2(-258, 433)
+
+[node name="ElderRoot" parent="." unique_id=165436230 instance=ExtResource("4_fc0e3")]
+position = Vector2(-368, 436)
+
+[node name="Patch" parent="." unique_id=1513902855 instance=ExtResource("1_patch")]
+position = Vector2(300, 420)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=675227941]
+script = ExtResource("2_e2o6t")
+
+[node name="GlitchBug" parent="." unique_id=918321010 instance=ExtResource("3_feb5d")]
+position = Vector2(104, 468)
+
+[node name="GlitchBug2" parent="." unique_id=2064782117 instance=ExtResource("3_feb5d")]
+position = Vector2(678, 465)
+
+[node name="GlitchBug4" parent="." unique_id=1356096343 instance=ExtResource("3_feb5d")]
+position = Vector2(206, 457)
+
+[node name="GlitchBug5" parent="." unique_id=511182451 instance=ExtResource("3_feb5d")]
+position = Vector2(872, 470)
+
+[node name="GlitchBug3" parent="." unique_id=1294187121 instance=ExtResource("3_feb5d")]
+position = Vector2(523, 462)

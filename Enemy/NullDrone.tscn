@@ -1,0 +1,171 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Enemy/NullDrone.gd" id="1_drone"]
+[ext_resource type="Texture2D" uid="uid://d2e2ny2db3m0n" path="res://Assets/NullDrone.svg" id="2_sheet"]
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(512, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(1024, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(1536, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_4"]
+atlas = ExtResource("2_sheet")
+region = Rect2(2048, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_5"]
+atlas = ExtResource("2_sheet")
+region = Rect2(2560, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_6"]
+atlas = ExtResource("2_sheet")
+region = Rect2(3072, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_7"]
+atlas = ExtResource("2_sheet")
+region = Rect2(3584, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="Atlas_charge_0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 512, 512, 512)
+
+[sub_resource type="AtlasTexture" id="Atlas_charge_1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(512, 512, 512, 512)
+
+[sub_resource type="AtlasTexture" id="Atlas_charge_2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(1024, 512, 512, 512)
+
+[sub_resource type="AtlasTexture" id="Atlas_charge_3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(1536, 512, 512, 512)
+
+[sub_resource type="AtlasTexture" id="Atlas_hit_0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 1024, 512, 512)
+
+[sub_resource type="AtlasTexture" id="Atlas_hit_1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(512, 1024, 512, 512)
+
+[sub_resource type="AtlasTexture" id="Atlas_hit_2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(1024, 1024, 512, 512)
+
+[sub_resource type="AtlasTexture" id="Atlas_hit_3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(1536, 1024, 512, 512)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_nulldrone"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_charge_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_charge_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_charge_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_charge_3")
+}],
+"loop": false,
+"name": &"Charge",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_hit_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hit_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hit_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hit_3")
+}],
+"loop": false,
+"name": &"Hit",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_7")
+}],
+"loop": true,
+"name": &"Hover",
+"speed": 12.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 20.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_hurt"]
+radius = 30.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_dmg"]
+radius = 22.0
+
+[node name="NullDrone" type="CharacterBody2D"]
+script = ExtResource("1_drone")
+
+[node name="AimLaser" type="Line2D" parent="."]
+visible = false
+z_index = -1
+width = 2.0
+default_color = Color(1, 0.239, 0.431, 0.65)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 2
+scale = Vector2(0.25, 0.25)
+sprite_frames = SubResource("SpriteFrames_nulldrone")
+animation = &"Hover"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("CircleShape2D_hurt")
+
+[node name="DamageZone" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DamageZone"]
+shape = SubResource("CircleShape2D_dmg")

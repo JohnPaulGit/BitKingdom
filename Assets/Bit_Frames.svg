@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="128" viewBox="0 0 1536 128">
+  <!-- Frame 0 (angle=0 deg) -->
+  <g id="bit_frame_0" transform="translate(0,0)">
+    <ellipse cx="64.0" cy="64.0" rx="50.00" ry="52" fill="#FFC93C" opacity="0.14"/>
+    <polygon points="35.20,20.00 92.80,20.00 104.00,32.32 104.00,95.68 92.80,108.00 35.20,108.00 24.00,95.68 24.00,32.32" fill="#FFC93C" stroke="#181D2C" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="42.69,31.44 85.31,31.44 92.80,39.91 92.80,88.09 85.31,96.56 42.69,96.56 35.20,88.09 35.20,39.91" fill="#E5A21A" stroke="#FFF1A8" stroke-width="1.8" stroke-opacity="0.7"/>
+    <polygon points="48.16,36.32 58.24,36.32 61.12,91.68 51.04,91.68" fill="#FFF8CC" opacity="0.45"/>
+    <g fill="#7CF5FF" stroke="#181D2C" stroke-width="1.6" stroke-linejoin="round">
+      <polygon points="54.90,52.00 68.50,44.00 68.50,78.00 73.50,78.00 73.50,84.00 54.50,84.00 54.50,78.00 59.50,78.00 59.50,55.00 54.90,58.00"/>
+    </g>
+    <polygon points="90.0,26.5 92.0,32.0 97.5,34.0 92.0,36.0 90.0,41.5 88.0,36.0 82.5,34.0 88.0,32.0" fill="#FFFFFF"/>
+  </g>
+  <!-- Frame 1 (angle=29 deg) -->
+  <g id="bit_frame_1" transform="translate(128,0)">
+    <ellipse cx="64.0" cy="64.0" rx="44.64" ry="52" fill="#FFC93C" opacity="0.14"/>
+    <polygon points="34.06,20.00 83.94,20.00 93.64,32.32 93.64,95.68 83.94,108.00 34.06,108.00 24.36,95.68 24.36,32.32" fill="#B5710A" stroke="#181D2C" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="24.36,32.32 29.36,32.32 29.36,95.68 24.36,95.68" fill="#D9910B"/>
+    <polygon points="34.06,20.00 39.06,20.00 29.36,32.32 24.36,32.32" fill="#E6A117"/>
+    <polygon points="24.36,95.68 29.36,95.68 39.06,108.00 34.06,108.00" fill="#9E5E06"/>
+    <line x1="26.86" y1="50.00" x2="26.86" y2="78.00" stroke="#FFE58F" stroke-width="2" opacity="0.65"/>
+    <polygon points="39.06,20.00 88.94,20.00 98.64,32.32 98.64,95.68 88.94,108.00 39.06,108.00 29.36,95.68 29.36,32.32" fill="#FFC93C" stroke="#181D2C" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="45.54,31.44 82.46,31.44 88.94,39.91 88.94,88.09 82.46,96.56 45.54,96.56 39.06,88.09 39.06,39.91" fill="#E5A21A" stroke="#FFF1A8" stroke-width="1.8" stroke-opacity="0.7"/>
+    <polygon points="50.28,36.32 59.01,36.32 61.51,91.68 52.78,91.68" fill="#FFF8CC" opacity="0.45"/>
+    <g fill="#7CF5FF" stroke="#181D2C" stroke-width="1.6" stroke-linejoin="round">
+      <polygon points="56.12,52.00 67.90,44.00 67.90,78.00 72.23,78.00 72.23,84.00 55.77,84.00 55.77,78.00 60.10,78.00 60.10,55.00 56.12,58.00"/>
+    </g>
+    <polygon points="41.5,86.5 43.5,90.0 47.0,92.0 43.5,94.0 41.5,97.5 39.5,94.0 36.0,92.0 39.5,90.0" fill="#FFFFFF"/>
+  </g>
+  <!-- Frame 2 (angle=59 deg) -->
+  <g id="bit_frame_2" transform="translate(256,0)">
+    <ellipse cx="64.0" cy="64.0" rx="30.00" ry="52" fill="#FFC93C" opacity="0.14"/>
+    <polygon points="40.94,20.00 69.74,20.00 75.34,32.32 75.34,95.68 69.74,108.00 40.94,108.00 35.34,95.68 35.34,32.32" fill="#B5710A" stroke="#181D2C" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="35.34,32.32 44.00,32.32 44.00,95.68 35.34,95.68" fill="#D9910B"/>
+    <polygon points="40.94,20.00 49.60,20.00 44.00,32.32 35.34,32.32" fill="#E6A117"/>
+    <polygon points="35.34,95.68 44.00,95.68 49.60,108.00 40.94,108.00" fill="#9E5E06"/>
+    <line x1="39.67" y1="50.00" x2="39.67" y2="78.00" stroke="#FFE58F" stroke-width="2" opacity="0.65"/>
+    <polygon points="49.60,20.00 78.40,20.00 84.00,32.32 84.00,95.68 78.40,108.00 49.60,108.00 44.00,95.68 44.00,32.32" fill="#FFC93C" stroke="#181D2C" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="53.34,31.44 74.66,31.44 78.40,39.91 78.40,88.09 74.66,96.56 53.34,96.56 49.60,88.09 49.60,39.91" fill="#E5A21A" stroke="#FFF1A8" stroke-width="1.8" stroke-opacity="0.7"/>
+    <polygon points="56.08,36.32 61.12,36.32 62.56,91.68 57.52,91.68" fill="#FFF8CC" opacity="0.45"/>
+    <g fill="#7CF5FF" stroke="#181D2C" stroke-width="1.6" stroke-linejoin="round">
+      <polygon points="59.45,52.00 66.25,44.00 66.25,78.00 68.75,78.00 68.75,84.00 59.25,84.00 59.25,78.00 61.75,78.00 61.75,55.00 59.45,58.00"/>
+    </g>
+  </g>
+  <!-- Frame 3 (angle=90 deg) -->
+  <g id="bit_frame_3" transform="translate(384,0)">
+    <ellipse cx="64.0" cy="64.0" rx="12.50" ry="52" fill="#FFC93C" opacity="0.14"/>
+    <polygon points="52.20,20.00 55.80,20.00 56.50,32.32 56.50,95.68 55.80,108.00 52.20,108.00 51.50,95.68 51.50,32.32" fill="#B5710A" stroke="#181D2C" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="51.50,32.32 61.50,32.32 61.50,95.68 51.50,95.68" fill="#D9910B"/>
+    <polygon points="52.20,20.00 62.20,20.00 61.50,32.32 51.50,32.32" fill="#E6A117"/>
+    <polygon points="51.50,95.68 61.50,95.68 62.20,108.00 52.20,108.00" fill="#9E5E06"/>
+    <line x1="56.50" y1="50.00" x2="56.50" y2="78.00" stroke="#FFE58F" stroke-width="2" opacity="0.65"/>
+    <polygon points="62.20,20.00 65.80,20.00 66.50,32.32 66.50,95.68 65.80,108.00 62.20,108.00 61.50,95.68 61.50,32.32" fill="#FFE58F" stroke="#181D2C" stroke-width="4" stroke-linejoin="round"/>
+  </g>
+  <!-- Frame 4 (angle=119 deg) -->
+  <g id="bit_frame_4" transform="translate(512,0)">
+    <ellipse cx="64.0" cy="64.0" rx="30.00" ry="52" fill="#FFC93C" opacity="0.14"/>
+    <polygon points="40.94,20.00 69.74,20.00 75.34,32.32 75.34,95.68 69.74,108.00 40.94,108.00 35.34,95.68 35.34,32.32" fill="#B5710A" stroke="#181D2C" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="35.34,32.32 44.00,32.32 44.00,95.68 35.34,95.68" fill="#D9910B"/>
+    <polygon points="40.94,20.00 49.60,20.00 44.00,32.32 35.34,32.32" fill="#E6A117"/>
+    <polygon points="35.34,95.68 44.00,95.68 49.60,108.00 40.94,108.00" fill="#9E5E06"/>
+    <line x1="39.67" y1="50.00" x2="39.67" y2="78.00" stroke="#FFE58F" stroke-width="2" opacity="0.65"/>
+    <polygon points="49.60,20.00 78.40,20.00 84.00,32.32 84.00,95.68 78.40,108.00 49.60,108.00 44.00,95.68 44.00,32.32" fill="#FFC93C" stroke="#181D2C" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="53.34,31.44 74.66,31.44 78.40,39.91 78.40,88.09 74.66,96.56 53.34,96.56 49.60,88.09 49.60,39.91" fill="#E5A21A" stroke="#FFF1A8" stroke-width="1.8" stroke-opacity="0.7"/>
+    <polygon points="56.08,36.32 61.12,36.32 62.56,91.68 57.52,91.68" fill="#FFF8CC" opacity="0.45"/>
+    <polygon points="59.28,45.00 68.72,45.00 70.75,50.70 70.75,77.30 68.72,83.00 59.28,83.00 57.25,77.30 57.25,50.70" fill="#7CF5FF" stroke="#181D2C" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="62.08,53.00 65.92,53.00 66.75,56.30 66.75,71.70 65.92,75.00 62.08,75.00 61.25,71.70 61.25,56.30" fill="#E5A21A" stroke="#181D2C" stroke-width="1.2"/>
+  </g>
+  <!-- Frame 5 (angle=150 deg) -->
+  <g id="bit_frame_5" transform="translate(640,0)">
+    <ellipse cx="64.0" cy="64.0" rx="44.64" ry="52" fill="#FFC93C" opacity="0.14"/>
+    <polygon points="34.06,20.00 83.94,20.00 93.64,32.32 93.64,95.68 83.94,108.00 34.06,108.00 24.36,95.68 24.36,32.32" fill="#B5710A" stroke="#181D2C" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="24.36,32.32 29.36,32.32 29.36,95.68 24.36,95.68" fill="#D9910B"/>
+    <polygon points="34.06,20.00 39.06,20.00 29.36,32.32 24.36,32.32" fill="#E6A117"/>
+    <polygon points="24.36,95.68 29.36,95.68 39.06,108.00 34.06,108.00" fill="#9E5E06"/>
+    <line x1="26.86" y1="50.00" x2="26.86" y2="78.00" stroke="#FFE58F" stroke-width="2" opacity="0.65"/>
+    <polygon points="39.06,20.00 88.94,20.00 98.64,32.32 98.64,95.68 88.94,108.00 39.06,108.00 29.36,95.68 29.36,32.32" fill="#FFC93C" stroke="#181D2C" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="45.54,31.44 82.46,31.44 88.94,39.91 88.94,88.09 82.46,96.56 45.54,96.56 39.06,88.09 39.06,39.91" fill="#E5A21A" stroke="#FFF1A8" stroke-width="1.8" stroke-opacity="0.7"/>
+    <polygon points="50.28,36.32 59.01,36.32 61.51,91.68 52.78,91.68" fill="#FFF8CC" opacity="0.45"/>
+    <polygon points="55.82,45.00 72.18,45.00 75.69,50.70 75.69,77.30 72.18,83.00 55.82,83.00 52.31,77.30 52.31,50.70" fill="#7CF5FF" stroke="#181D2C" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="60.67,53.00 67.33,53.00 68.76,56.30 68.76,71.70 67.33,75.00 60.67,75.00 59.24,71.70 59.24,56.30" fill="#E5A21A" stroke="#181D2C" stroke-width="1.2"/>
+  </g>
+  <!-- Frame 6 (angle=180 deg) -->
+  <g id="bit_frame_6" transform="translate(768,0)">
+    <ellipse cx="64.0" cy="64.0" rx="50.00" ry="52" fill="#FFC93C" opacity="0.14"/>
+    <polygon points="35.20,20.00 92.80,20.00 104.00,32.32 104.00,95.68 92.80,108.00 35.20,108.00 24.00,95.68 24.00,32.32" fill="#FFC93C" stroke="#181D2C" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="42.69,31.44 85.31,31.44 92.80,39.91 92.80,88.09 85.31,96.56 42.69,96.56 35.20,88.09 35.20,39.91" fill="#E5A21A" stroke="#FFF1A8" stroke-width="1.8" stroke-opacity="0.7"/>
+    <polygon points="48.16,36.32 58.24,36.32 61.12,91.68 51.04,91.68" fill="#FFF8CC" opacity="0.45"/>
+    <polygon points="54.55,45.00 73.45,45.00 77.50,50.70 77.50,77.30 73.45,83.00 54.55,83.00 50.50,77.30 50.50,50.70" fill="#7CF5FF" stroke="#181D2C" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="60.15,53.00 67.85,53.00 69.50,56.30 69.50,71.70 67.85,75.00 60.15,75.00 58.50,71.70 58.50,56.30" fill="#E5A21A" stroke="#181D2C" stroke-width="1.2"/>
+    <polygon points="90.0,26.5 92.0,32.0 97.5,34.0 92.0,36.0 90.0,41.5 88.0,36.0 82.5,34.0 88.0,32.0" fill="#FFFFFF"/>
+  </g>
+  <!-- Frame 7 (angle=210 deg) -->
+  <g id="bit_frame_7" transform="translate(896,0)">
+    <ellipse cx="64.0" cy="64.0" rx="44.64" ry="52" fill="#FFC93C" opacity="0.14"/>
+    <polygon points="44.06,20.00 93.94,20.00 103.64,32.32 103.64,95.68 93.94,108.00 44.06,108.00 34.36,95.68 34.36,32.32" fill="#B5710A" stroke="#181D2C" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="98.64,32.32 103.64,32.32 103.64,95.68 98.64,95.68" fill="#D9910B"/>
+    <polygon points="88.94,20.00 93.94,20.00 103.64,32.32 98.64,32.32" fill="#E6A117"/>
+    <polygon points="98.64,95.68 103.64,95.68 93.94,108.00 88.94,108.00" fill="#9E5E06"/>
+    <line x1="101.14" y1="50.00" x2="101.14" y2="78.00" stroke="#FFE58F" stroke-width="2" opacity="0.65"/>
+    <polygon points="39.06,20.00 88.94,20.00 98.64,32.32 98.64,95.68 88.94,108.00 39.06,108.00 29.36,95.68 29.36,32.32" fill="#FFC93C" stroke="#181D2C" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="45.54,31.44 82.46,31.44 88.94,39.91 88.94,88.09 82.46,96.56 45.54,96.56 39.06,88.09 39.06,39.91" fill="#E5A21A" stroke="#FFF1A8" stroke-width="1.8" stroke-opacity="0.7"/>
+    <polygon points="50.28,36.32 59.01,36.32 61.51,91.68 52.78,91.68" fill="#FFF8CC" opacity="0.45"/>
+    <polygon points="55.82,45.00 72.18,45.00 75.69,50.70 75.69,77.30 72.18,83.00 55.82,83.00 52.31,77.30 52.31,50.70" fill="#7CF5FF" stroke="#181D2C" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="60.67,53.00 67.33,53.00 68.76,56.30 68.76,71.70 67.33,75.00 60.67,75.00 59.24,71.70 59.24,56.30" fill="#E5A21A" stroke="#181D2C" stroke-width="1.2"/>
+    <polygon points="41.5,86.5 43.5,90.0 47.0,92.0 43.5,94.0 41.5,97.5 39.5,94.0 36.0,92.0 39.5,90.0" fill="#FFFFFF"/>
+  </g>
+  <!-- Frame 8 (angle=239 deg) -->
+  <g id="bit_frame_8" transform="translate(1024,0)">
+    <ellipse cx="64.0" cy="64.0" rx="30.00" ry="52" fill="#FFC93C" opacity="0.14"/>
+    <polygon points="58.26,20.00 87.06,20.00 92.66,32.32 92.66,95.68 87.06,108.00 58.26,108.00 52.66,95.68 52.66,32.32" fill="#B5710A" stroke="#181D2C" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="84.00,32.32 92.66,32.32 92.66,95.68 84.00,95.68" fill="#D9910B"/>
+    <polygon points="78.40,20.00 87.06,20.00 92.66,32.32 84.00,32.32" fill="#E6A117"/>
+    <polygon points="84.00,95.68 92.66,95.68 87.06,108.00 78.40,108.00" fill="#9E5E06"/>
+    <line x1="88.33" y1="50.00" x2="88.33" y2="78.00" stroke="#FFE58F" stroke-width="2" opacity="0.65"/>
+    <polygon points="49.60,20.00 78.40,20.00 84.00,32.32 84.00,95.68 78.40,108.00 49.60,108.00 44.00,95.68 44.00,32.32" fill="#FFC93C" stroke="#181D2C" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="53.34,31.44 74.66,31.44 78.40,39.91 78.40,88.09 74.66,96.56 53.34,96.56 49.60,88.09 49.60,39.91" fill="#E5A21A" stroke="#FFF1A8" stroke-width="1.8" stroke-opacity="0.7"/>
+    <polygon points="56.08,36.32 61.12,36.32 62.56,91.68 57.52,91.68" fill="#FFF8CC" opacity="0.45"/>
+    <polygon points="59.27,45.00 68.73,45.00 70.75,50.70 70.75,77.30 68.73,83.00 59.27,83.00 57.25,77.30 57.25,50.70" fill="#7CF5FF" stroke="#181D2C" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="62.07,53.00 65.92,53.00 66.75,56.30 66.75,71.70 65.92,75.00 62.07,75.00 61.25,71.70 61.25,56.30" fill="#E5A21A" stroke="#181D2C" stroke-width="1.2"/>
+  </g>
+  <!-- Frame 9 (angle=270 deg) -->
+  <g id="bit_frame_9" transform="translate(1152,0)">
+    <ellipse cx="64.0" cy="64.0" rx="12.50" ry="52" fill="#FFC93C" opacity="0.14"/>
+    <polygon points="72.20,20.00 75.80,20.00 76.50,32.32 76.50,95.68 75.80,108.00 72.20,108.00 71.50,95.68 71.50,32.32" fill="#B5710A" stroke="#181D2C" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="66.50,32.32 76.50,32.32 76.50,95.68 66.50,95.68" fill="#D9910B"/>
+    <polygon points="65.80,20.00 75.80,20.00 76.50,32.32 66.50,32.32" fill="#E6A117"/>
+    <polygon points="66.50,95.68 76.50,95.68 75.80,108.00 65.80,108.00" fill="#9E5E06"/>
+    <line x1="71.50" y1="50.00" x2="71.50" y2="78.00" stroke="#FFE58F" stroke-width="2" opacity="0.65"/>
+    <polygon points="62.20,20.00 65.80,20.00 66.50,32.32 66.50,95.68 65.80,108.00 62.20,108.00 61.50,95.68 61.50,32.32" fill="#FFE58F" stroke="#181D2C" stroke-width="4" stroke-linejoin="round"/>
+  </g>
+  <!-- Frame 10 (angle=300 deg) -->
+  <g id="bit_frame_10" transform="translate(1280,0)">
+    <ellipse cx="64.0" cy="64.0" rx="30.00" ry="52" fill="#FFC93C" opacity="0.14"/>
+    <polygon points="58.26,20.00 87.06,20.00 92.66,32.32 92.66,95.68 87.06,108.00 58.26,108.00 52.66,95.68 52.66,32.32" fill="#B5710A" stroke="#181D2C" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="84.00,32.32 92.66,32.32 92.66,95.68 84.00,95.68" fill="#D9910B"/>
+    <polygon points="78.40,20.00 87.06,20.00 92.66,32.32 84.00,32.32" fill="#E6A117"/>
+    <polygon points="84.00,95.68 92.66,95.68 87.06,108.00 78.40,108.00" fill="#9E5E06"/>
+    <line x1="88.33" y1="50.00" x2="88.33" y2="78.00" stroke="#FFE58F" stroke-width="2" opacity="0.65"/>
+    <polygon points="49.60,20.00 78.40,20.00 84.00,32.32 84.00,95.68 78.40,108.00 49.60,108.00 44.00,95.68 44.00,32.32" fill="#FFC93C" stroke="#181D2C" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="53.34,31.44 74.66,31.44 78.40,39.91 78.40,88.09 74.66,96.56 53.34,96.56 49.60,88.09 49.60,39.91" fill="#E5A21A" stroke="#FFF1A8" stroke-width="1.8" stroke-opacity="0.7"/>
+    <polygon points="56.08,36.32 61.12,36.32 62.56,91.68 57.52,91.68" fill="#FFF8CC" opacity="0.45"/>
+    <g fill="#7CF5FF" stroke="#181D2C" stroke-width="1.6" stroke-linejoin="round">
+      <polygon points="59.45,52.00 66.25,44.00 66.25,78.00 68.75,78.00 68.75,84.00 59.25,84.00 59.25,78.00 61.75,78.00 61.75,55.00 59.45,58.00"/>
+    </g>
+  </g>
+  <!-- Frame 11 (angle=330 deg) -->
+  <g id="bit_frame_11" transform="translate(1408,0)">
+    <ellipse cx="64.0" cy="64.0" rx="44.64" ry="52" fill="#FFC93C" opacity="0.14"/>
+    <polygon points="44.06,20.00 93.94,20.00 103.64,32.32 103.64,95.68 93.94,108.00 44.06,108.00 34.36,95.68 34.36,32.32" fill="#B5710A" stroke="#181D2C" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="98.64,32.32 103.64,32.32 103.64,95.68 98.64,95.68" fill="#D9910B"/>
+    <polygon points="88.94,20.00 93.94,20.00 103.64,32.32 98.64,32.32" fill="#E6A117"/>
+    <polygon points="98.64,95.68 103.64,95.68 93.94,108.00 88.94,108.00" fill="#9E5E06"/>
+    <line x1="101.14" y1="50.00" x2="101.14" y2="78.00" stroke="#FFE58F" stroke-width="2" opacity="0.65"/>
+    <polygon points="39.06,20.00 88.94,20.00 98.64,32.32 98.64,95.68 88.94,108.00 39.06,108.00 29.36,95.68 29.36,32.32" fill="#FFC93C" stroke="#181D2C" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="45.54,31.44 82.46,31.44 88.94,39.91 88.94,88.09 82.46,96.56 45.54,96.56 39.06,88.09 39.06,39.91" fill="#E5A21A" stroke="#FFF1A8" stroke-width="1.8" stroke-opacity="0.7"/>
+    <polygon points="50.28,36.32 59.01,36.32 61.51,91.68 52.78,91.68" fill="#FFF8CC" opacity="0.45"/>
+    <g fill="#7CF5FF" stroke="#181D2C" stroke-width="1.6" stroke-linejoin="round">
+      <polygon points="56.12,52.00 67.90,44.00 67.90,78.00 72.23,78.00 72.23,84.00 55.77,84.00 55.77,78.00 60.10,78.00 60.10,55.00 56.12,58.00"/>
+    </g>
+  </g>
+</svg>

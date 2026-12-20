@@ -1,0 +1,150 @@
+[gd_scene format=3 uid="uid://blwh45olg6ffv"]
+
+[ext_resource type="Texture2D" uid="uid://d30hbsvoss0lc" path="res://Assets/ElderRoot_Frames.svg" id="1_gwog4"]
+[ext_resource type="Script" uid="uid://86c45hxbpnl3" path="res://Character/NPC-ELDER_ROOT/ElderRoot.gd" id="2_elder"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jwiyb"]
+atlas = ExtResource("1_gwog4")
+region = Rect2(0, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vayfh"]
+atlas = ExtResource("1_gwog4")
+region = Rect2(512, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_okn0u"]
+atlas = ExtResource("1_gwog4")
+region = Rect2(1024, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uh7xr"]
+atlas = ExtResource("1_gwog4")
+region = Rect2(1536, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q2fot"]
+atlas = ExtResource("1_gwog4")
+region = Rect2(2048, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_84k18"]
+atlas = ExtResource("1_gwog4")
+region = Rect2(2560, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ah63b"]
+atlas = ExtResource("1_gwog4")
+region = Rect2(3072, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ee3df"]
+atlas = ExtResource("1_gwog4")
+region = Rect2(3584, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cypfc"]
+atlas = ExtResource("1_gwog4")
+region = Rect2(4096, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_86553"]
+atlas = ExtResource("1_gwog4")
+region = Rect2(4608, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t8dcs"]
+atlas = ExtResource("1_gwog4")
+region = Rect2(5120, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iftqd"]
+atlas = ExtResource("1_gwog4")
+region = Rect2(5632, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8ui8p"]
+atlas = ExtResource("1_gwog4")
+region = Rect2(6144, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_guhpu"]
+atlas = ExtResource("1_gwog4")
+region = Rect2(6656, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nncm2"]
+atlas = ExtResource("1_gwog4")
+region = Rect2(7168, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ykvks"]
+atlas = ExtResource("1_gwog4")
+region = Rect2(7680, 0, 512, 512)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_4tdi8"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jwiyb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vayfh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_okn0u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uh7xr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q2fot")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_84k18")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ah63b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ee3df")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cypfc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_86553")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t8dcs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iftqd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8ui8p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_guhpu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nncm2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ykvks")
+}],
+"loop": 1,
+"name": &"Idle",
+"speed": 11.0
+}]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_elder_body"]
+radius = 16.0
+height = 76.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_interact"]
+size = Vector2(120, 96)
+
+[node name="ElderRoot" type="CharacterBody2D" unique_id=165436230]
+collision_layer = 0
+script = ExtResource("2_elder")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=868883652]
+texture_filter = 2
+scale = Vector2(0.25, 0.25)
+sprite_frames = SubResource("SpriteFrames_4tdi8")
+animation = &"Idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1371749978]
+position = Vector2(0, 4)
+shape = SubResource("CapsuleShape2D_elder_body")
+
+[node name="InteractZone" type="Area2D" parent="." unique_id=1138057335]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractZone" unique_id=1343658016]
+shape = SubResource("RectangleShape2D_interact")
