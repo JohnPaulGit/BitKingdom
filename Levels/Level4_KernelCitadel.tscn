@@ -7,11 +7,8 @@
 [ext_resource type="Script" uid="uid://bwpoa8vkiv8wc" path="res://UI/HUD.gd" id="4_hud"]
 [ext_resource type="PackedScene" uid="uid://bcooxpou64ln1" path="res://Enemy/GlitchBug.tscn" id="5_bug"]
 [ext_resource type="PackedScene" uid="uid://blwh45olg6ffv" path="res://Character/NPC-ELDER_ROOT/ElderRoot.tscn" id="6_elder"]
-[ext_resource type="PackedScene" uid="uid://bf7jvr6egbavt" path="res://Enemy/NullDrone.tscn" id="7_drone"]
-[ext_resource type="Script" uid="uid://dhgdxqalrsfg" path="res://Enemy/GlitchBug.gd" id="7_f4oeq"]
+[ext_resource type="PackedScene" path="res://Enemy/NullDrone.tscn" id="7_drone"]
 [ext_resource type="PackedScene" uid="uid://cahm7hu2r1lu4" path="res://Enemy/LordGlitch.tscn" id="8_boss"]
-[ext_resource type="Script" uid="uid://cf1nwif74ojkc" path="res://Enemy/NullDrone.gd" id="9_kdvqe"]
-[ext_resource type="Script" uid="uid://86c45hxbpnl3" path="res://Character/NPC-ELDER_ROOT/ElderRoot.gd" id="12_aafds"]
 
 [node name="Level4_KernelCitadel" type="Node2D" unique_id=1202610192]
 script = ExtResource("1_jlgcw")
@@ -65,38 +62,35 @@ arena_half_width = 660.0
 
 [node name="Enemies" type="Node2D" parent="." unique_id=340533639]
 
-[node name="GlitchBug_1" type="CharacterBody2D" parent="Enemies" unique_id=918321010 instance=ExtResource("5_bug")]
+[node name="GlitchBug_1" parent="Enemies" unique_id=918321010 instance=ExtResource("5_bug")]
 modulate = Color(1.25, 0.72, 0.95, 1)
 position = Vector2(1312, 684)
-script = ExtResource("7_f4oeq")
 patrol_speed = 125.0
 patrol_distance = 55.0
-aggro_range = 250.0
+aggro_range = 285.0
 telegraph_time = 0.32
 lunge_speed = 350.0
 recover_time = 0.44
 attack_cooldown = 1.1
 max_hp = 10
-bits_dropped = 4
+bits_dropped = 0
 
-[node name="GlitchBug_2" type="CharacterBody2D" parent="Enemies" unique_id=2015303884 instance=ExtResource("5_bug")]
+[node name="GlitchBug_2" parent="Enemies" unique_id=2015303884 instance=ExtResource("5_bug")]
 modulate = Color(1.25, 0.72, 0.95, 1)
 position = Vector2(2528, 684)
-script = ExtResource("7_f4oeq")
 patrol_speed = 125.0
 patrol_distance = 55.0
-aggro_range = 250.0
+aggro_range = 285.0
 telegraph_time = 0.32
 lunge_speed = 350.0
 recover_time = 0.44
 attack_cooldown = 1.1
 max_hp = 10
-bits_dropped = 4
+bits_dropped = 0
 
-[node name="NullDrone_1" type="CharacterBody2D" parent="Enemies" unique_id=947881267 instance=ExtResource("7_drone")]
+[node name="NullDrone_1" parent="Enemies" unique_id=947881267 instance=ExtResource("7_drone")]
 modulate = Color(1.25, 0.72, 0.95, 1)
 position = Vector2(1408, 390)
-script = ExtResource("9_kdvqe")
 patrol_speed = 110.0
 patrol_distance = 85.0
 bob_speed = 3.8
@@ -105,12 +99,11 @@ detect_range = 410.0
 fire_cooldown = 2.0
 telegraph_duration = 0.56
 orb_speed = 385.0
-bits_dropped = 5
+bits_dropped = 0
 
-[node name="NullDrone_2" type="CharacterBody2D" parent="Enemies" unique_id=1961570614 instance=ExtResource("7_drone")]
+[node name="NullDrone_2" parent="Enemies" unique_id=1961570614 instance=ExtResource("7_drone")]
 modulate = Color(1.25, 0.72, 0.95, 1)
 position = Vector2(1920, 330)
-script = ExtResource("9_kdvqe")
 patrol_speed = 110.0
 patrol_distance = 95.0
 bob_speed = 3.8
@@ -119,12 +112,11 @@ detect_range = 420.0
 fire_cooldown = 2.0
 telegraph_duration = 0.56
 orb_speed = 385.0
-bits_dropped = 5
+bits_dropped = 0
 
-[node name="NullDrone_3" type="CharacterBody2D" parent="Enemies" unique_id=1860098445 instance=ExtResource("7_drone")]
+[node name="NullDrone_3" parent="Enemies" unique_id=1860098445 instance=ExtResource("7_drone")]
 modulate = Color(1.25, 0.72, 0.95, 1)
 position = Vector2(2432, 390)
-script = ExtResource("9_kdvqe")
 patrol_speed = 110.0
 patrol_distance = 85.0
 bob_speed = 3.8
@@ -133,7 +125,7 @@ detect_range = 410.0
 fire_cooldown = 2.0
 telegraph_duration = 0.56
 orb_speed = 385.0
-bits_dropped = 5
+bits_dropped = 0
 
 [node name="Markers" type="Node2D" parent="." unique_id=218135806]
 
@@ -170,10 +162,8 @@ position = Vector2(1920, 644)
 [node name="HUD" type="CanvasLayer" parent="." unique_id=105458572]
 script = ExtResource("4_hud")
 
-[node name="ElderRoot_Final" type="CharacterBody2D" parent="." unique_id=165436230 instance=ExtResource("6_elder")]
+[node name="ElderRoot_Final" parent="." unique_id=165436230 instance=ExtResource("6_elder")]
 position = Vector2(416, 662)
-collision_layer = 0
-script = ExtResource("12_aafds")
 topic_badge = "FINAL BOSS"
 dialogue_lines = Array[String](["This is it, Patch—the Kernel Citadel. Lord Glitch waits right beyond the catwalk gate.", "Jump his ground shockwaves, use the upper decks to dodge chained dashes, and clear his guards fast.", "At half HP he enters Overclock Corruption with wider volleys and a blink strike. Save [L] Debug Nova to break the pressure!"])
 auto_open_once = true

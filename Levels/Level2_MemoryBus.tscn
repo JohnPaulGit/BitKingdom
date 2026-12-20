@@ -59,7 +59,7 @@ position = Vector2(224, 726)
 [node name="GlitchBug_1" parent="Enemies" unique_id=1484110363 instance=ExtResource("5_bug")]
 position = Vector2(776, 748)
 patrol_distance = 32.0
-aggro_range = 175.0
+aggro_range = 210.0
 
 [node name="NullDrone_1" parent="Enemies" unique_id=1205000301 instance=ExtResource("8_drone")]
 position = Vector2(1120, 596)

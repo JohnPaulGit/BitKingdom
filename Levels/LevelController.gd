@@ -290,6 +290,8 @@ func _collect_skill_module(skill_id: String, module: Area2D, floor_pos: Vector2,
 
 
 func _spawn_level_bit(container: Node, world_pos: Vector2) -> void:
+	if sector_number == 4:
+		return
 	var bit: Area2D
 	if _bit_scene != null:
 		bit = _bit_scene.instantiate() as Area2D
@@ -324,6 +326,12 @@ func _spawn_lord_glitch(world_pos: Vector2) -> void:
 		_boss.phase_changed.connect(_on_boss_phase_changed)
 	if _boss.has_signal("defeated"):
 		_boss.defeated.connect(_on_boss_defeated)
+	if _boss.has_signal("guards_phase_started"):
+		_boss.guards_phase_started.connect(_on_boss_guards_phase_started)
+	if _boss.has_signal("guards_count_changed"):
+		_boss.guards_count_changed.connect(_on_boss_guards_count_changed)
+	if _boss.has_signal("guards_cleared"):
+		_boss.guards_cleared.connect(_on_boss_guards_cleared)
 
 
 func _update_boss_approach_bgm() -> void:
@@ -365,11 +373,34 @@ func _on_boss_phase_changed(_new_phase: int) -> void:
 		_spawn_floating_text(_boss.global_position + Vector2(-120.0, -110.0), "PHASE II // OVERCLOCK", Color("#FFC93C"), 1.6)
 
 
+func _on_boss_guards_phase_started(remaining: int) -> void:
+	if _victory_triggered or (_patch != null and _patch.is_dead):
+		return
+	if _hud != null and _hud.has_method("show_guard_objective"):
+		_hud.show_guard_objective(remaining)
+	if _hud != null and _hud.has_method("show_elder_guard_alert"):
+		_hud.show_elder_guard_alert(remaining)
+
+
+func _on_boss_guards_count_changed(remaining: int) -> void:
+	if _victory_triggered:
+		return
+	if _hud != null and _hud.has_method("update_guard_objective"):
+		_hud.update_guard_objective(remaining)
+
+
+func _on_boss_guards_cleared() -> void:
+	if _hud != null and _hud.has_method("complete_guard_objective"):
+		_hud.complete_guard_objective()
+
+
 func _on_boss_defeated(boss_pos: Vector2) -> void:
 	if _victory_triggered:
 		return
 	_victory_triggered = true
 	_boss_fight_active = false
+	if _hud != null and _hud.has_method("hide_guard_objective"):
+		_hud.hide_guard_objective()
 
 	for proj in get_tree().get_nodes_in_group("boss_projectile"):
 		if is_instance_valid(proj):
@@ -889,12 +920,15 @@ func _break_glitch_crate(cell: Vector2i, world_center: Vector2, hurtbox: Area2D)
 
 	_spawn_burst(world_center, Color("#FF3D6E"), Color("#FFC93C"), 10)
 
-	for i in 2:
-		var spread: float = (-24.0 if i == 0 else 24.0) + randf_range(-6.0, 6.0)
-		call_deferred("_spawn_crate_bit", world_center, spread)
+	if sector_number != 4:
+		for i in 2:
+			var spread: float = (-24.0 if i == 0 else 24.0) + randf_range(-6.0, 6.0)
+			call_deferred("_spawn_crate_bit", world_center, spread)
 
 
 func _spawn_crate_bit(origin: Vector2, spread: float) -> void:
+	if sector_number == 4:
+		return
 	var bit: Area2D
 	if _bit_scene != null:
 		bit = _bit_scene.instantiate() as Area2D

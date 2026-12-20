@@ -7,11 +7,8 @@
 [ext_resource type="Script" uid="uid://bwpoa8vkiv8wc" path="res://UI/HUD.gd" id="4_hud"]
 [ext_resource type="PackedScene" uid="uid://bcooxpou64ln1" path="res://Enemy/GlitchBug.tscn" id="5_bug"]
 [ext_resource type="PackedScene" uid="uid://blwh45olg6ffv" path="res://Character/NPC-ELDER_ROOT/ElderRoot.tscn" id="6_elder"]
-[ext_resource type="Script" uid="uid://dhgdxqalrsfg" path="res://Enemy/GlitchBug.gd" id="7_2lgle"]
 [ext_resource type="PackedScene" uid="uid://b2mel8kgufkoe" path="res://Character/NPC-BYTE/Byte.tscn" id="7_byte"]
-[ext_resource type="PackedScene" uid="uid://bf7jvr6egbavt" path="res://Enemy/NullDrone.tscn" id="8_drone"]
-[ext_resource type="Script" uid="uid://cf1nwif74ojkc" path="res://Enemy/NullDrone.gd" id="9_xjx3r"]
-[ext_resource type="Script" uid="uid://86c45hxbpnl3" path="res://Character/NPC-ELDER_ROOT/ElderRoot.gd" id="12_ysjde"]
+[ext_resource type="PackedScene" path="res://Enemy/NullDrone.tscn" id="8_drone"]
 
 [node name="Level3_OverclockCore" type="Node2D" unique_id=272693785]
 script = ExtResource("1_hyfqk")
@@ -73,15 +70,6 @@ offset_bottom = 526.0
 text = "WARNING: KERNEL CITADEL AHEAD - UPGRADE FIRST"
 horizontal_alignment = 1
 
-[node name="Hint_Byte" type="Label" parent="SignHints" unique_id=993951342]
-modulate = Color(1, 0.788, 0.235, 0.95)
-offset_left = 7784.0
-offset_top = 566.0
-offset_right = 8024.0
-offset_bottom = 596.0
-text = "[E] BYTE'S SHOP"
-horizontal_alignment = 1
-
 [node name="Byte" parent="." unique_id=192739327 instance=ExtResource("7_byte")]
 position = Vector2(7904, 649)
 
@@ -90,13 +78,12 @@ position = Vector2(192, 854)
 
 [node name="Enemies" type="Node2D" parent="." unique_id=878731170]
 
-[node name="GlitchBug_1" type="CharacterBody2D" parent="Enemies" unique_id=918321010 instance=ExtResource("5_bug")]
+[node name="GlitchBug_1" parent="Enemies" unique_id=918321010 instance=ExtResource("5_bug")]
 modulate = Color(1.22, 0.8, 0.66, 1)
 position = Vector2(1024, 876)
-script = ExtResource("7_2lgle")
 patrol_speed = 125.0
 patrol_distance = 30.0
-aggro_range = 190.0
+aggro_range = 225.0
 telegraph_time = 0.32
 lunge_speed = 350.0
 recover_time = 0.44
@@ -104,13 +91,12 @@ attack_cooldown = 1.1
 max_hp = 10
 bits_dropped = 3
 
-[node name="GlitchBug_2" type="CharacterBody2D" parent="Enemies" unique_id=986552845 instance=ExtResource("5_bug")]
+[node name="GlitchBug_2" parent="Enemies" unique_id=986552845 instance=ExtResource("5_bug")]
 modulate = Color(1.22, 0.8, 0.66, 1)
 position = Vector2(1139.2, 876)
-script = ExtResource("7_2lgle")
 patrol_speed = 125.0
 patrol_distance = 40.0
-aggro_range = 190.0
+aggro_range = 225.0
 telegraph_time = 0.32
 lunge_speed = 350.0
 recover_time = 0.44
@@ -118,13 +104,12 @@ attack_cooldown = 1.1
 max_hp = 10
 bits_dropped = 3
 
-[node name="GlitchBug_3" type="CharacterBody2D" parent="Enemies" unique_id=1603822897 instance=ExtResource("5_bug")]
+[node name="GlitchBug_3" parent="Enemies" unique_id=1603822897 instance=ExtResource("5_bug")]
 modulate = Color(1.22, 0.8, 0.66, 1)
 position = Vector2(1254.4, 876)
-script = ExtResource("7_2lgle")
 patrol_speed = 125.0
 patrol_distance = 35.0
-aggro_range = 190.0
+aggro_range = 225.0
 telegraph_time = 0.32
 lunge_speed = 350.0
 recover_time = 0.44
@@ -132,13 +117,12 @@ attack_cooldown = 1.1
 max_hp = 10
 bits_dropped = 3
 
-[node name="GlitchBug_4" type="CharacterBody2D" parent="Enemies" unique_id=1798153015 instance=ExtResource("5_bug")]
+[node name="GlitchBug_4" parent="Enemies" unique_id=1798153015 instance=ExtResource("5_bug")]
 modulate = Color(1.22, 0.8, 0.66, 1)
 position = Vector2(1792, 812)
-script = ExtResource("7_2lgle")
 patrol_speed = 125.0
 patrol_distance = 65.0
-aggro_range = 240.0
+aggro_range = 275.0
 telegraph_time = 0.32
 lunge_speed = 350.0
 recover_time = 0.44
@@ -146,10 +130,9 @@ attack_cooldown = 1.1
 max_hp = 10
 bits_dropped = 3
 
-[node name="NullDrone_1" type="CharacterBody2D" parent="Enemies" unique_id=826463907 instance=ExtResource("8_drone")]
+[node name="NullDrone_1" parent="Enemies" unique_id=826463907 instance=ExtResource("8_drone")]
 modulate = Color(1.22, 0.8, 0.66, 1)
 position = Vector2(1824, 540)
-script = ExtResource("9_xjx3r")
 patrol_speed = 105.0
 patrol_distance = 75.0
 bob_speed = 3.6
@@ -160,13 +143,12 @@ telegraph_duration = 0.58
 orb_speed = 365.0
 bits_dropped = 4
 
-[node name="GlitchBug_5" type="CharacterBody2D" parent="Enemies" unique_id=1233841995 instance=ExtResource("5_bug")]
+[node name="GlitchBug_5" parent="Enemies" unique_id=1233841995 instance=ExtResource("5_bug")]
 modulate = Color(1.22, 0.8, 0.66, 1)
 position = Vector2(2316.8, 748)
-script = ExtResource("7_2lgle")
 patrol_speed = 125.0
 patrol_distance = 35.0
-aggro_range = 240.0
+aggro_range = 275.0
 telegraph_time = 0.32
 lunge_speed = 350.0
 recover_time = 0.44
@@ -174,10 +156,9 @@ attack_cooldown = 1.1
 max_hp = 10
 bits_dropped = 3
 
-[node name="NullDrone_2" type="CharacterBody2D" parent="Enemies" unique_id=632841253 instance=ExtResource("8_drone")]
+[node name="NullDrone_2" parent="Enemies" unique_id=632841253 instance=ExtResource("8_drone")]
 modulate = Color(1.22, 0.8, 0.66, 1)
 position = Vector2(2464, 470)
-script = ExtResource("9_xjx3r")
 patrol_speed = 105.0
 patrol_distance = 80.0
 bob_speed = 3.6
@@ -188,13 +169,12 @@ telegraph_duration = 0.58
 orb_speed = 365.0
 bits_dropped = 4
 
-[node name="GlitchBug_6" type="CharacterBody2D" parent="Enemies" unique_id=1702730177 instance=ExtResource("5_bug")]
+[node name="GlitchBug_6" parent="Enemies" unique_id=1702730177 instance=ExtResource("5_bug")]
 modulate = Color(1.22, 0.8, 0.66, 1)
 position = Vector2(4000, 876)
-script = ExtResource("7_2lgle")
 patrol_speed = 125.0
 patrol_distance = 65.0
-aggro_range = 255.0
+aggro_range = 290.0
 telegraph_time = 0.32
 lunge_speed = 350.0
 recover_time = 0.44
@@ -202,13 +182,12 @@ attack_cooldown = 1.1
 max_hp = 10
 bits_dropped = 3
 
-[node name="GlitchBug_7" type="CharacterBody2D" parent="Enemies" unique_id=1377871598 instance=ExtResource("5_bug")]
+[node name="GlitchBug_7" parent="Enemies" unique_id=1377871598 instance=ExtResource("5_bug")]
 modulate = Color(1.22, 0.8, 0.66, 1)
 position = Vector2(4620.8, 876)
-script = ExtResource("7_2lgle")
 patrol_speed = 125.0
 patrol_distance = 35.0
-aggro_range = 255.0
+aggro_range = 290.0
 telegraph_time = 0.32
 lunge_speed = 350.0
 recover_time = 0.44
@@ -216,10 +195,9 @@ attack_cooldown = 1.1
 max_hp = 10
 bits_dropped = 3
 
-[node name="NullDrone_3" type="CharacterBody2D" parent="Enemies" unique_id=887420926 instance=ExtResource("8_drone")]
+[node name="NullDrone_3" parent="Enemies" unique_id=887420926 instance=ExtResource("8_drone")]
 modulate = Color(1.22, 0.8, 0.66, 1)
 position = Vector2(4672, 660)
-script = ExtResource("9_xjx3r")
 patrol_speed = 105.0
 patrol_distance = 65.0
 bob_speed = 3.6
@@ -230,10 +208,9 @@ telegraph_duration = 0.58
 orb_speed = 365.0
 bits_dropped = 4
 
-[node name="NullDrone_4" type="CharacterBody2D" parent="Enemies" unique_id=1706875905 instance=ExtResource("8_drone")]
+[node name="NullDrone_4" parent="Enemies" unique_id=1706875905 instance=ExtResource("8_drone")]
 modulate = Color(1.22, 0.8, 0.66, 1)
 position = Vector2(5504, 475)
-script = ExtResource("9_xjx3r")
 patrol_speed = 105.0
 patrol_distance = 90.0
 bob_speed = 3.6
@@ -244,13 +221,12 @@ telegraph_duration = 0.58
 orb_speed = 365.0
 bits_dropped = 4
 
-[node name="GlitchBug_8" type="CharacterBody2D" parent="Enemies" unique_id=2057881154 instance=ExtResource("5_bug")]
+[node name="GlitchBug_8" parent="Enemies" unique_id=2057881154 instance=ExtResource("5_bug")]
 modulate = Color(1.22, 0.8, 0.66, 1)
 position = Vector2(5984, 748)
-script = ExtResource("7_2lgle")
 patrol_speed = 125.0
 patrol_distance = 65.0
-aggro_range = 255.0
+aggro_range = 290.0
 telegraph_time = 0.32
 lunge_speed = 350.0
 recover_time = 0.44
@@ -258,10 +234,9 @@ attack_cooldown = 1.1
 max_hp = 10
 bits_dropped = 3
 
-[node name="NullDrone_5" type="CharacterBody2D" parent="Enemies" unique_id=799265409 instance=ExtResource("8_drone")]
+[node name="NullDrone_5" parent="Enemies" unique_id=799265409 instance=ExtResource("8_drone")]
 modulate = Color(1.22, 0.8, 0.66, 1)
 position = Vector2(6016, 480)
-script = ExtResource("9_xjx3r")
 patrol_speed = 105.0
 patrol_distance = 75.0
 bob_speed = 3.6
@@ -272,10 +247,9 @@ telegraph_duration = 0.58
 orb_speed = 365.0
 bits_dropped = 4
 
-[node name="NullDrone_6" type="CharacterBody2D" parent="Enemies" unique_id=1322948464 instance=ExtResource("8_drone")]
+[node name="NullDrone_6" parent="Enemies" unique_id=1322948464 instance=ExtResource("8_drone")]
 modulate = Color(1.22, 0.8, 0.66, 1)
 position = Vector2(6432, 470)
-script = ExtResource("9_xjx3r")
 patrol_speed = 105.0
 patrol_distance = 75.0
 bob_speed = 3.6
@@ -286,10 +260,9 @@ telegraph_duration = 0.58
 orb_speed = 365.0
 bits_dropped = 4
 
-[node name="NullDrone_7" type="CharacterBody2D" parent="Enemies" unique_id=1183342898 instance=ExtResource("8_drone")]
+[node name="NullDrone_7" parent="Enemies" unique_id=1183342898 instance=ExtResource("8_drone")]
 modulate = Color(1.22, 0.8, 0.66, 1)
 position = Vector2(6688, 540)
-script = ExtResource("9_xjx3r")
 patrol_speed = 105.0
 patrol_distance = 65.0
 bob_speed = 3.6
@@ -300,13 +273,12 @@ telegraph_duration = 0.58
 orb_speed = 365.0
 bits_dropped = 4
 
-[node name="GlitchBug_9" type="CharacterBody2D" parent="Enemies" unique_id=1936734024 instance=ExtResource("5_bug")]
+[node name="GlitchBug_9" parent="Enemies" unique_id=1936734024 instance=ExtResource("5_bug")]
 modulate = Color(1.22, 0.8, 0.66, 1)
 position = Vector2(7072, 748)
-script = ExtResource("7_2lgle")
 patrol_speed = 125.0
 patrol_distance = 75.0
-aggro_range = 255.0
+aggro_range = 290.0
 telegraph_time = 0.32
 lunge_speed = 350.0
 recover_time = 0.44
@@ -314,13 +286,12 @@ attack_cooldown = 1.1
 max_hp = 10
 bits_dropped = 3
 
-[node name="GlitchBug_10" type="CharacterBody2D" parent="Enemies" unique_id=498737387 instance=ExtResource("5_bug")]
+[node name="GlitchBug_10" parent="Enemies" unique_id=498737387 instance=ExtResource("5_bug")]
 modulate = Color(1.22, 0.8, 0.66, 1)
 position = Vector2(7264, 748)
-script = ExtResource("7_2lgle")
 patrol_speed = 125.0
 patrol_distance = 75.0
-aggro_range = 255.0
+aggro_range = 290.0
 telegraph_time = 0.32
 lunge_speed = 350.0
 recover_time = 0.44
@@ -328,13 +299,12 @@ attack_cooldown = 1.1
 max_hp = 10
 bits_dropped = 3
 
-[node name="GlitchBug_11" type="CharacterBody2D" parent="Enemies" unique_id=711252619 instance=ExtResource("5_bug")]
+[node name="GlitchBug_11" parent="Enemies" unique_id=711252619 instance=ExtResource("5_bug")]
 modulate = Color(1.22, 0.8, 0.66, 1)
 position = Vector2(7456, 748)
-script = ExtResource("7_2lgle")
 patrol_speed = 125.0
 patrol_distance = 65.0
-aggro_range = 255.0
+aggro_range = 290.0
 telegraph_time = 0.32
 lunge_speed = 350.0
 recover_time = 0.44
@@ -342,10 +312,9 @@ attack_cooldown = 1.1
 max_hp = 10
 bits_dropped = 3
 
-[node name="NullDrone_8" type="CharacterBody2D" parent="Enemies" unique_id=187811034 instance=ExtResource("8_drone")]
+[node name="NullDrone_8" parent="Enemies" unique_id=187811034 instance=ExtResource("8_drone")]
 modulate = Color(1.22, 0.8, 0.66, 1)
 position = Vector2(7168, 500)
-script = ExtResource("9_xjx3r")
 patrol_speed = 105.0
 patrol_distance = 85.0
 bob_speed = 3.6
@@ -356,10 +325,9 @@ telegraph_duration = 0.58
 orb_speed = 365.0
 bits_dropped = 4
 
-[node name="NullDrone_9" type="CharacterBody2D" parent="Enemies" unique_id=1756271620 instance=ExtResource("8_drone")]
+[node name="NullDrone_9" parent="Enemies" unique_id=1756271620 instance=ExtResource("8_drone")]
 modulate = Color(1.22, 0.8, 0.66, 1)
 position = Vector2(7456, 500)
-script = ExtResource("9_xjx3r")
 patrol_speed = 105.0
 patrol_distance = 80.0
 bob_speed = 3.6
@@ -501,18 +469,14 @@ position = Vector2(8192, 704)
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1365041777]
 script = ExtResource("4_hud")
 
-[node name="ElderRoot_1_DebugNova" type="CharacterBody2D" parent="." unique_id=165436230 instance=ExtResource("6_elder")]
+[node name="ElderRoot_1_DebugNova" parent="." unique_id=165436230 instance=ExtResource("6_elder")]
 position = Vector2(384, 854)
-collision_layer = 0
-script = ExtResource("12_ysjde")
 topic_badge = "DEBUG NOVA"
 dialogue_lines = Array[String](["Welcome to the Overclock Core—everything here runs hotter, faster, and packs 10 HP.", "I dropped the ultimate Skill Module beside me. Grab [L] Debug Nova to wipe out tight packs and gain brief invulnerability!", "A whole squad is waiting right past that conduit. Light 'em up."])
 auto_open_once = true
 
-[node name="ElderRoot_2_ThermalRun" type="CharacterBody2D" parent="." unique_id=1579402961 instance=ExtResource("6_elder")]
+[node name="ElderRoot_2_ThermalRun" parent="." unique_id=1579402961 instance=ExtResource("6_elder")]
 position = Vector2(3232, 726)
-collision_layer = 0
-script = ExtResource("12_ysjde")
 topic_badge = "THERMAL RUN"
 dialogue_lines = Array[String](["Heads up—spikes hang from the coolant ceiling right ahead. Stick low across the bridges instead of spamming double jumps.", "Beyond the tunnel sit twin chasm buses, then the last wave before Byte's bay. Keep [L] ready for the finale!"])
 auto_open_once = true

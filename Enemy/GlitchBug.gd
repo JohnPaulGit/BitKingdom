@@ -16,12 +16,12 @@ const HEALTH_SCRIPT_PATH: String = "res://Items/HealthPickup.gd"
 @export var patrol_distance: float = 160.0
 
 @export_group("Attack AI")
-@export var aggro_range: float = 230.0
-@export var aggro_vertical_tolerance: float = 84.0
+@export var aggro_range: float = 270.0
+@export var aggro_vertical_tolerance: float = 100.0
 @export var telegraph_time: float = 0.38
 @export var lunge_speed: float = 290.0
 @export var lunge_jump_velocity: float = -210.0
-@export var lunge_duration: float = 0.42
+@export var lunge_duration: float = 0.46
 @export var recover_time: float = 0.52
 @export var attack_cooldown: float = 1.35
 

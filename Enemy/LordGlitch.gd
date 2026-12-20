@@ -7,6 +7,9 @@ signal boss_activated(boss_name: String, current_hp: int, max_hp: int)
 signal health_changed(current_hp: int, max_hp: int, phase: int)
 signal phase_changed(new_phase: int)
 signal defeated(boss_position: Vector2)
+signal guards_phase_started(remaining_guards: int)
+signal guards_count_changed(remaining_guards: int)
+signal guards_cleared
 
 
 # ==============================================================================
@@ -14,6 +17,7 @@ signal defeated(boss_position: Vector2)
 # ==============================================================================
 const BIT_SCENE_PATH: String = "res://Items/Bit.tscn"
 const BUG_SCENE_PATH: String = "res://Enemy/GlitchBug.tscn"
+const DRONE_SCENE_PATH: String = "res://Enemy/NullDrone.tscn"
 const GLITCH_TOKENS: Array[String] = ["ERR", "0xFF", "NULL", "NaN", "SEG", "404"]
 
 @export_group("Identity & Arena")
@@ -22,11 +26,11 @@ const GLITCH_TOKENS: Array[String] = ["ERR", "0xFF", "NULL", "NaN", "SEG", "404"
 @export var arena_half_width: float = 560.0
 
 @export_group("Health & Phases")
-@export var max_hp: int = 240
+@export var max_hp: int = 250
 @export var phase2_hp_ratio: float = 0.5
 @export var hurt_invuln_time: float = 0.20
 @export var attack_damage: int = 2
-@export var bits_dropped: int = 25
+@export var bits_dropped: int = 0
 
 @export_group("Movement & Attacks")
 @export var stalk_speed: float = 175.0
@@ -49,6 +53,7 @@ enum State {
 	SLAM_AIR,
 	VOLLEY_CHARGE,
 	PHASE_SHIFT,
+	WAIT_FOR_GUARDS,
 	DEFEATED
 }
 
@@ -76,6 +81,10 @@ var _slam_target_x: float = 0.0
 var _slam_landed: bool = false
 var _phase2_triggered: bool = false
 var _summoned_reinforcement: bool = false
+var _pending_guard_spawns: int = 0
+var _guard_callout_timer: float = 0.0
+var _last_guard_count: int = -1
+var _guard_alert_emitted: bool = false
 var _dropping_through: bool = false
 
 var _volley_aim_dir: Vector2 = Vector2.LEFT
@@ -146,6 +155,9 @@ func _physics_process(delta: float) -> void:
 	if _patch == null or not is_instance_valid(_patch) or _patch.is_dead:
 		_clear_telegraphs()
 		_cleanup_slam_marker()
+		if _state == State.WAIT_FOR_GUARDS:
+			velocity = Vector2.ZERO
+			return
 		_update_platform_passthrough()
 		velocity.x = move_toward(velocity.x, 0.0, 800.0 * delta)
 		_apply_gravity(delta)
@@ -157,6 +169,8 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_process_state(delta)
+	if _state == State.WAIT_FOR_GUARDS:
+		return
 	_update_platform_passthrough()
 	_clamp_to_arena()
 	move_and_slide()
@@ -254,6 +268,24 @@ func _enter_state(new_state: State, duration: float = 0.0) -> void:
 			_shake_camera(10.0, 0.4)
 			AudioManager.play_sfx("boss_roar", 0.5, 1.12, 0.02)
 			phase_changed.emit(2)
+		State.WAIT_FOR_GUARDS:
+			_cleanup_slam_marker()
+			velocity = Vector2.ZERO
+			_dropping_through = false
+			_guard_callout_timer = 2.6
+			_last_guard_count = -1
+			_guard_alert_emitted = false
+			visible = false
+			collision_layer = 0
+			collision_mask = 0
+			hurtbox.set_deferred("monitoring", false)
+			hurtbox.set_deferred("monitorable", false)
+			damage_zone.set_deferred("monitoring", false)
+			damage_zone.set_deferred("monitorable", false)
+			AudioManager.play_sfx("boss_blink", 0.0, 0.92, 0.02)
+			_spawn_glitch_burst(global_position, Color("#A855F7"), Color("#FF3D6E"), 20)
+			_spawn_callout("DEFEAT THE GUARDS FIRST!", Color("#FFE14D"))
+			global_position = _home_pos
 		State.DEFEATED:
 			is_dead = true
 			collision_mask = 1
@@ -369,8 +401,39 @@ func _process_state(delta: float) -> void:
 				_fire_shockwaves()
 				if not _summoned_reinforcement:
 					_summoned_reinforcement = true
-					_summon_phase2_bug()
-				_enter_state(State.RECOVER, 0.70)
+					_summon_phase2_reinforcements()
+				if _pending_guard_spawns > 0 or _count_living_guards() > 0:
+					_enter_state(State.WAIT_FOR_GUARDS, 0.0)
+				else:
+					_enter_state(State.RECOVER, 0.70)
+
+		State.WAIT_FOR_GUARDS:
+			velocity = Vector2.ZERO
+			if _pending_guard_spawns > 0:
+				return
+			var remaining: int = _count_living_guards()
+			if remaining <= 0:
+				if _guard_alert_emitted:
+					guards_cleared.emit()
+				_reappear_after_guards()
+				return
+			if not _guard_alert_emitted:
+				_guard_alert_emitted = true
+				_last_guard_count = remaining
+				_guard_callout_timer = 2.8
+				guards_phase_started.emit(remaining)
+				guards_count_changed.emit(remaining)
+				return
+			_guard_callout_timer -= delta
+			var count_changed: bool = remaining != _last_guard_count
+			if count_changed or _guard_callout_timer <= 0.0:
+				_last_guard_count = remaining
+				_guard_callout_timer = 2.8
+				if count_changed:
+					guards_count_changed.emit(remaining)
+				var msg: String = "GUARDS LEFT: %d" % remaining
+				var pos: Vector2 = (_patch.global_position if (_patch != null and is_instance_valid(_patch)) else _home_pos) + Vector2(-140.0, -108.0)
+				_spawn_callout_at(pos, msg, Color("#FFE14D"))
 
 
 func _choose_next_action() -> void:
@@ -602,7 +665,14 @@ func _perform_glitch_blink() -> void:
 	_spawn_callout("BLINK", Color("#A855F7"))
 
 
-func _summon_phase2_bug() -> void:
+func _summon_phase2_reinforcements() -> void:
+	var sides: Array[float] = [-1.0, 1.0]
+	for side in sides:
+		_spawn_phase2_bug(side)
+		_spawn_phase2_drone(side)
+
+
+func _spawn_phase2_bug(side: float) -> void:
 	var parent_node: Node = get_parent()
 	if not ResourceLoader.exists(BUG_SCENE_PATH) or parent_node == null:
 		return
@@ -612,13 +682,32 @@ func _summon_phase2_bug() -> void:
 	var bug := bug_scene.instantiate() as Node2D
 	if bug == null:
 		return
-	var side: float = -1.0 if (_patch != null and is_instance_valid(_patch) and _patch.global_position.x > _home_pos.x) else 1.0
 	var spawn_x: float = clampf(_home_pos.x + side * 260.0, _arena_min_x + 80.0, _arena_max_x - 80.0)
 	var spawn_pos := Vector2(spawn_x, _home_pos.y + 34.0)
+	_spawn_glitch_burst(spawn_pos, Color("#FF3D6E"), Color("#FFE14D"), 8)
+	_pending_guard_spawns += 1
 	call_deferred("_finish_summon_bug", parent_node, bug, spawn_pos)
 
 
+func _spawn_phase2_drone(side: float) -> void:
+	var parent_node: Node = get_parent()
+	if not ResourceLoader.exists(DRONE_SCENE_PATH) or parent_node == null:
+		return
+	var drone_scene := load(DRONE_SCENE_PATH) as PackedScene
+	if drone_scene == null:
+		return
+	var drone := drone_scene.instantiate() as Node2D
+	if drone == null:
+		return
+	var spawn_x: float = clampf(_home_pos.x + side * 320.0, _arena_min_x + 90.0, _arena_max_x - 90.0)
+	var spawn_pos := Vector2(spawn_x, _home_pos.y - 254.0)
+	_spawn_glitch_burst(spawn_pos, Color("#7CF5FF"), Color("#FF3D6E"), 8)
+	_pending_guard_spawns += 1
+	call_deferred("_finish_summon_drone", parent_node, drone, spawn_pos)
+
+
 func _finish_summon_bug(parent_node: Node, bug: Node2D, spawn_pos: Vector2) -> void:
+	_pending_guard_spawns = maxi(_pending_guard_spawns - 1, 0)
 	if not is_instance_valid(parent_node) or not is_instance_valid(bug):
 		return
 	var target_parent: Node = parent_node.get_node_or_null("Enemies")
@@ -627,6 +716,7 @@ func _finish_summon_bug(parent_node: Node, bug: Node2D, spawn_pos: Vector2) -> v
 
 	bug.modulate = Color(1.25, 0.72, 0.95, 1.0)
 	bug.set("max_hp", 4)
+	bug.set("bits_dropped", 0)
 	bug.set("attack_damage", attack_damage)
 	bug.set("patrol_speed", 115.0)
 	bug.set("lunge_speed", 300.0)
@@ -639,6 +729,67 @@ func _finish_summon_bug(parent_node: Node, bug: Node2D, spawn_pos: Vector2) -> v
 		bug.position = spawn_pos
 	target_parent.add_child(bug)
 	bug.global_position = spawn_pos
+
+
+func _finish_summon_drone(parent_node: Node, drone: Node2D, spawn_pos: Vector2) -> void:
+	_pending_guard_spawns = maxi(_pending_guard_spawns - 1, 0)
+	if not is_instance_valid(parent_node) or not is_instance_valid(drone):
+		return
+	var target_parent: Node = parent_node.get_node_or_null("Enemies")
+	if target_parent == null:
+		target_parent = parent_node
+
+	drone.modulate = Color(1.25, 0.72, 0.95, 1.0)
+	drone.set("max_hp", 6)
+	drone.set("bits_dropped", 0)
+	drone.set("orb_damage", 1)
+	drone.set("patrol_speed", 110.0)
+	drone.set("patrol_distance", 85.0)
+	drone.set("bob_speed", 3.8)
+	drone.set("detect_range", 520.0)
+	drone.set("fire_cooldown", 2.2)
+	drone.set("telegraph_duration", 0.60)
+	drone.set("orb_speed", 365.0)
+
+	if target_parent is Node2D:
+		drone.position = (target_parent as Node2D).to_local(spawn_pos)
+	else:
+		drone.position = spawn_pos
+	target_parent.add_child(drone)
+	drone.global_position = spawn_pos
+
+func _count_living_guards() -> int:
+	if get_tree() == null:
+		return 0
+	var count: int = 0
+	for node in get_tree().get_nodes_in_group("enemy"):
+		if node == self or not is_instance_valid(node) or node.is_queued_for_deletion():
+			continue
+		if bool(node.get("is_dead")):
+			continue
+		count += 1
+	return count
+
+
+func _reappear_after_guards() -> void:
+	global_position = _home_pos
+	velocity = Vector2.ZERO
+	_dropping_through = false
+	visible = true
+	collision_layer = 4
+	collision_mask = 1
+	hurtbox.set_deferred("monitoring", true)
+	hurtbox.set_deferred("monitorable", true)
+	damage_zone.set_deferred("monitoring", true)
+	damage_zone.set_deferred("monitorable", true)
+	sprite.visible = true
+	sprite.modulate = Color(1.18, 0.86, 1.0, 1.0)
+	_face_patch()
+	_shake_camera(7.5, 0.30)
+	AudioManager.play_sfx("boss_roar", 0.3, 1.08, 0.02)
+	_spawn_glitch_burst(global_position, Color("#7CF5FF"), Color("#FF3D6E"), 22)
+	_spawn_callout("GUARDS PURGED // I RETURN!", Color("#FF3D6E"))
+	_enter_state(State.RECOVER, 0.85)
 
 
 # ==============================================================================
@@ -1054,6 +1205,10 @@ func _spawn_glitch_burst(origin: Vector2, color_a: Color, color_b: Color, count:
 
 
 func _spawn_callout(text: String, color: Color) -> void:
+	_spawn_callout_at(global_position + Vector2(-140.0, -96.0), text, color)
+
+
+func _spawn_callout_at(world_pos: Vector2, text: String, color: Color) -> void:
 	var parent_node: Node = get_parent()
 	if parent_node == null:
 		return
@@ -1069,7 +1224,7 @@ func _spawn_callout(text: String, color: Color) -> void:
 	lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.03, 0.08, 0.95))
 	lbl.add_theme_constant_override("outline_size", 4)
 	parent_node.add_child(lbl)
-	lbl.global_position = global_position + Vector2(-140.0, -96.0)
+	lbl.global_position = world_pos
 
 	var life: float = 0.52 if text.length() <= 7 else 1.05
 	var tw := lbl.create_tween().set_parallel(true)

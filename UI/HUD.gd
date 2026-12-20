@@ -49,6 +49,36 @@ var _unlock_title: Label
 var _unlock_desc: Label
 var _unlock_tween: Tween
 
+# --- Elder Root Guard Alert & Objective Banner UI ---
+const ELDER_ALERT_PORTRAIT_PATH: String = "res://Assets/ElderRoot_Frames.svg"
+const ELDER_ALERT_KEYCAPS: Array[String] = ["[J]", "[K]", "[L]", "[E]", "[SPACE]", "[ESC]"]
+var _guard_banner: PanelContainer
+var _guard_banner_style: StyleBoxFlat
+var _guard_banner_title: Label
+var _guard_banner_sub: Label
+var _guard_banner_pulse_tween: Tween
+var _guard_banner_fade_tween: Tween
+var _guard_banner_active: bool = false
+
+var _elder_alert_overlay: Control
+var _elder_alert_dim: ColorRect
+var _elder_alert_card: PanelContainer
+var _elder_alert_card_style: StyleBoxFlat
+var _elder_alert_pulse_tween: Tween
+var _elder_alert_counter: Label
+var _elder_alert_text: RichTextLabel
+var _elder_alert_dots: HBoxContainer
+var _elder_alert_btn: Button
+var _elder_alert_lines: Array[String] = []
+var _elder_alert_idx: int = 0
+var _elder_alert_active: bool = false
+var _elder_alert_typing: bool = false
+var _elder_alert_type_tween: Tween
+var _elder_alert_input_lock: float = 0.0
+var _elder_alert_blip_timer: float = 0.0
+var _elder_alert_prev_paused: bool = false
+var _elder_alert_keycap_regex: RegEx = RegEx.new()
+
 # --- Boss HP Bar UI ---
 var _boss_container: Control
 var _boss_panel_style: StyleBoxFlat
@@ -120,7 +150,9 @@ func _ready() -> void:
 	_build_ui()
 	_build_unlock_banner()
 	_build_overlay()
+	_build_guard_alert_banner()
 	_build_boss_bar()
+	_build_elder_alert_overlay()
 	_build_death_screen()
 	_build_victory_screen()
 
@@ -157,6 +189,11 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if _elder_alert_active:
+		_elder_alert_active = false
+		var active_tree := get_tree()
+		if active_tree != null:
+			active_tree.paused = false
 	var tree := get_tree()
 	if tree != null and tree.node_added.is_connected(_on_node_added):
 		tree.node_added.disconnect(_on_node_added)
@@ -166,6 +203,13 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
+	if _elder_alert_active:
+		_elder_alert_input_lock = maxf(_elder_alert_input_lock - delta, 0.0)
+		if _elder_alert_typing:
+			_elder_alert_blip_timer -= delta
+			if _elder_alert_blip_timer <= 0.0:
+				_elder_alert_blip_timer = 0.065
+				AudioManager.play_sfx("dialogue_blip", -6.0, randf_range(0.95, 1.08), 0.03)
 	if get_tree().paused or _victory_shown or _death_shown:
 		return
 	if not _death_pending:
@@ -192,6 +236,21 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _elder_alert_active:
+		if event is InputEventKey and event.pressed and not event.echo:
+			var code: int = event.physical_keycode
+			if _elder_alert_input_lock <= 0.0:
+				if code == KEY_E or code == KEY_SPACE or code == KEY_ENTER or code == KEY_KP_ENTER:
+					_advance_elder_alert()
+					get_viewport().set_input_as_handled()
+					return
+				elif code == KEY_ESCAPE:
+					_close_elder_alert()
+					get_viewport().set_input_as_handled()
+					return
+			if code in [KEY_A, KEY_S, KEY_D, KEY_W, KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN, KEY_J, KEY_K, KEY_L, KEY_SHIFT, KEY_E, KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE]:
+				get_viewport().set_input_as_handled()
+		return
 	if _victory_shown:
 		return
 	if _death_shown:
@@ -210,7 +269,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _toggle_pause() -> void:
-	if _victory_shown or _death_shown or _death_pending:
+	if _victory_shown or _death_shown or _death_pending or _elder_alert_active:
 		return
 	var paused: bool = not get_tree().paused
 	get_tree().paused = paused
@@ -231,6 +290,8 @@ func _on_patch_died() -> void:
 	_death_pending = true
 	if _pause_btn != null:
 		_pause_btn.visible = false
+	_close_elder_alert(true)
+	hide_guard_objective()
 	_clear_defeat_toast()
 	if _unlock_tween != null and _unlock_tween.is_valid():
 		_unlock_tween.kill()
@@ -1165,6 +1226,8 @@ func _show_death_screen() -> void:
 		_unlock_tween.kill()
 	if _unlock_banner != null:
 		_unlock_banner.visible = false
+	_close_elder_alert(true)
+	hide_guard_objective()
 	hide_boss_bar()
 	AudioManager.stop_bgm(0.45)
 
@@ -1774,6 +1837,8 @@ func show_victory_screen(stats: Dictionary = {}) -> void:
 		_unlock_tween.kill()
 	if _unlock_banner != null:
 		_unlock_banner.visible = false
+	_close_elder_alert(true)
+	hide_guard_objective()
 	hide_boss_bar()
 
 	var battle_secs: float = maxf(float(stats.get("battle_time", 0.0)), 0.0)
@@ -1847,6 +1912,416 @@ func show_victory_screen(stats: Dictionary = {}) -> void:
 	)
 
 	_start_victory_ambient_anims()
+
+
+# ==============================================================================
+# 4B. ELDER ROOT GUARD ALERT DIALOGUE & OBJECTIVE BANNER
+# ==============================================================================
+func _build_guard_alert_banner() -> void:
+	_guard_banner = PanelContainer.new()
+	_guard_banner.visible = false
+	_guard_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_guard_banner.anchor_left = 0.5
+	_guard_banner.anchor_right = 0.5
+	_guard_banner.anchor_top = 0.0
+	_guard_banner.anchor_bottom = 0.0
+	_guard_banner.offset_left = -290.0
+	_guard_banner.offset_right = 290.0
+	_guard_banner.offset_top = 18.0
+	_guard_banner.offset_bottom = 90.0
+
+	_guard_banner_style = StyleBoxFlat.new()
+	_guard_banner_style.bg_color = Color("#181022", 0.95)
+	_guard_banner_style.border_color = Color("#FF3D6E")
+	_guard_banner_style.set_border_width_all(3)
+	_guard_banner_style.set_corner_radius_all(10)
+	_guard_banner_style.shadow_color = Color("#FF3D6E", 0.35)
+	_guard_banner_style.shadow_size = 14
+	_guard_banner_style.shadow_offset = Vector2.ZERO
+	_guard_banner_style.content_margin_left = 18
+	_guard_banner_style.content_margin_right = 18
+	_guard_banner_style.content_margin_top = 10
+	_guard_banner_style.content_margin_bottom = 10
+	_guard_banner.add_theme_stylebox_override("panel", _guard_banner_style)
+	add_child(_guard_banner)
+
+	var vbox := VBoxContainer.new()
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_theme_constant_override("separation", 3)
+	_guard_banner.add_child(vbox)
+
+	_guard_banner_title = Label.new()
+	_guard_banner_title.text = "⚠ PATCH THE GUARDS TO SUMMON LORD GLITCH"
+	_guard_banner_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_guard_banner_title.add_theme_color_override("font_color", Color("#FFE14D"))
+	_guard_banner_title.add_theme_font_size_override("font_size", 17)
+	vbox.add_child(_guard_banner_title)
+
+	_guard_banner_sub = Label.new()
+	_guard_banner_sub.text = "GUARDS REMAINING: --"
+	_guard_banner_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_guard_banner_sub.add_theme_color_override("font_color", Color("#F8FAFC"))
+	_guard_banner_sub.add_theme_font_size_override("font_size", 13)
+	vbox.add_child(_guard_banner_sub)
+
+
+func show_guard_objective(remaining: int) -> void:
+	if _victory_shown or _death_shown or _death_pending or _guard_banner == null:
+		return
+	if _guard_banner_fade_tween != null and _guard_banner_fade_tween.is_valid():
+		_guard_banner_fade_tween.kill()
+	_guard_banner_active = true
+	_guard_banner.visible = true
+	_guard_banner.modulate = Color.WHITE
+	_guard_banner_title.text = "⚠ PATCH THE GUARDS TO SUMMON LORD GLITCH"
+	_guard_banner_title.add_theme_color_override("font_color", Color("#FFE14D"))
+	_guard_banner_style.bg_color = Color("#181022", 0.95)
+	_guard_banner_style.border_color = Color("#FF3D6E")
+	_guard_banner_style.shadow_color = Color("#FF3D6E", 0.35)
+	update_guard_objective(remaining)
+
+	if _guard_banner_pulse_tween != null and _guard_banner_pulse_tween.is_valid():
+		_guard_banner_pulse_tween.kill()
+	_guard_banner_pulse_tween = create_tween().set_loops().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	_guard_banner_pulse_tween.tween_property(_guard_banner_style, "border_color", Color("#FFE14D"), 0.45)
+	_guard_banner_pulse_tween.tween_property(_guard_banner_style, "border_color", Color("#FF3D6E"), 0.45)
+
+
+func update_guard_objective(remaining: int) -> void:
+	if _guard_banner == null or not _guard_banner_active:
+		return
+	var count: int = maxi(remaining, 0)
+	var noun: String = "GUARD" if count == 1 else "GUARDS"
+	_guard_banner_sub.text = "%d %s REMAINING  •  LORD GLITCH IS HIDDEN" % [count, noun]
+	_guard_banner.modulate = Color(1.45, 1.35, 1.0, 1.0)
+	var flash_tw := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	flash_tw.tween_property(_guard_banner, "modulate", Color.WHITE, 0.22)
+
+
+func complete_guard_objective() -> void:
+	if _guard_banner == null:
+		return
+	_guard_banner_active = false
+	if _guard_banner_pulse_tween != null and _guard_banner_pulse_tween.is_valid():
+		_guard_banner_pulse_tween.kill()
+	if _guard_banner_fade_tween != null and _guard_banner_fade_tween.is_valid():
+		_guard_banner_fade_tween.kill()
+	_guard_banner.visible = true
+	_guard_banner.modulate = Color.WHITE
+	_guard_banner_title.text = "✓ ALL GUARDS PATCHED!"
+	_guard_banner_title.add_theme_color_override("font_color", Color("#7CF5FF"))
+	_guard_banner_sub.text = "LORD GLITCH IS REAPPEARING — GET READY!"
+	_guard_banner_style.bg_color = Color("#10202C", 0.96)
+	_guard_banner_style.border_color = Color("#7CF5FF")
+	_guard_banner_style.shadow_color = Color("#7CF5FF", 0.35)
+	_guard_banner_fade_tween = create_tween()
+	_guard_banner_fade_tween.tween_interval(2.0)
+	_guard_banner_fade_tween.tween_property(_guard_banner, "modulate:a", 0.0, 0.45)
+	_guard_banner_fade_tween.tween_callback(func() -> void:
+		if is_instance_valid(_guard_banner):
+			_guard_banner.visible = false
+	)
+
+
+func hide_guard_objective() -> void:
+	_guard_banner_active = false
+	if _guard_banner_pulse_tween != null and _guard_banner_pulse_tween.is_valid():
+		_guard_banner_pulse_tween.kill()
+	if _guard_banner_fade_tween != null and _guard_banner_fade_tween.is_valid():
+		_guard_banner_fade_tween.kill()
+	if _guard_banner != null:
+		_guard_banner.visible = false
+
+
+func _build_elder_alert_overlay() -> void:
+	_elder_alert_keycap_regex.compile("\\[[^\\[\\]]+\\]")
+
+	_elder_alert_overlay = Control.new()
+	_elder_alert_overlay.visible = false
+	_elder_alert_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_elder_alert_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_elder_alert_overlay)
+
+	_elder_alert_dim = ColorRect.new()
+	_elder_alert_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_elder_alert_dim.color = Color("#060912", 0.76)
+	_elder_alert_dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	_elder_alert_overlay.add_child(_elder_alert_dim)
+
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_elder_alert_overlay.add_child(center)
+
+	_elder_alert_card = PanelContainer.new()
+	_elder_alert_card.custom_minimum_size = Vector2(880, 0)
+	_elder_alert_card_style = StyleBoxFlat.new()
+	_elder_alert_card_style.bg_color = Color("#111726", 0.98)
+	_elder_alert_card_style.border_color = Color("#FFC93C")
+	_elder_alert_card_style.set_border_width_all(4)
+	_elder_alert_card_style.set_corner_radius_all(14)
+	_elder_alert_card_style.shadow_color = Color("#FF3D6E", 0.40)
+	_elder_alert_card_style.shadow_size = 24
+	_elder_alert_card_style.shadow_offset = Vector2.ZERO
+	_elder_alert_card_style.content_margin_left = 22
+	_elder_alert_card_style.content_margin_right = 24
+	_elder_alert_card_style.content_margin_top = 18
+	_elder_alert_card_style.content_margin_bottom = 18
+	_elder_alert_card.add_theme_stylebox_override("panel", _elder_alert_card_style)
+	center.add_child(_elder_alert_card)
+
+	var outer_hbox := HBoxContainer.new()
+	outer_hbox.add_theme_constant_override("separation", 20)
+	_elder_alert_card.add_child(outer_hbox)
+
+	var portrait_box := PanelContainer.new()
+	portrait_box.custom_minimum_size = Vector2(132, 132)
+	portrait_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var port_style := StyleBoxFlat.new()
+	port_style.bg_color = Color("#1A2438")
+	port_style.border_color = Color("#7CF5FF")
+	port_style.set_border_width_all(2)
+	port_style.set_corner_radius_all(10)
+	port_style.set_content_margin_all(6)
+	portrait_box.add_theme_stylebox_override("panel", port_style)
+	outer_hbox.add_child(portrait_box)
+
+	if ResourceLoader.exists(ELDER_ALERT_PORTRAIT_PATH):
+		var tr := TextureRect.new()
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var atlas := AtlasTexture.new()
+		atlas.atlas = load(ELDER_ALERT_PORTRAIT_PATH) as Texture2D
+		atlas.region = Rect2(0, 0, 512, 512)
+		tr.texture = atlas
+		portrait_box.add_child(tr)
+
+	var right_vbox := VBoxContainer.new()
+	right_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_vbox.add_theme_constant_override("separation", 12)
+	outer_hbox.add_child(right_vbox)
+
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 10)
+	right_vbox.add_child(header)
+
+	var name_lbl := Label.new()
+	name_lbl.text = "ELDER ROOT"
+	name_lbl.add_theme_font_size_override("font_size", 22)
+	name_lbl.add_theme_color_override("font_color", Color("#7CF5FF"))
+	header.add_child(name_lbl)
+
+	var badge_pill := PanelContainer.new()
+	var bp_style := StyleBoxFlat.new()
+	bp_style.bg_color = Color("#341020")
+	bp_style.border_color = Color("#FF3D6E")
+	bp_style.set_border_width_all(2)
+	bp_style.set_corner_radius_all(6)
+	bp_style.content_margin_left = 10
+	bp_style.content_margin_right = 10
+	bp_style.content_margin_top = 3
+	bp_style.content_margin_bottom = 3
+	badge_pill.add_theme_stylebox_override("panel", bp_style)
+	header.add_child(badge_pill)
+
+	var badge_lbl := Label.new()
+	badge_lbl.text = "⚠ URGENT // GAME PAUSED"
+	badge_lbl.add_theme_font_size_override("font_size", 13)
+	badge_lbl.add_theme_color_override("font_color", Color("#FFE14D"))
+	badge_pill.add_child(badge_lbl)
+
+	var header_spacer := Control.new()
+	header_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(header_spacer)
+
+	_elder_alert_counter = Label.new()
+	_elder_alert_counter.add_theme_font_size_override("font_size", 14)
+	_elder_alert_counter.add_theme_color_override("font_color", Color("#9CB3C9"))
+	header.add_child(_elder_alert_counter)
+
+	var div := ColorRect.new()
+	div.custom_minimum_size = Vector2(0, 2)
+	div.color = Color("#FFC93C", 0.55)
+	right_vbox.add_child(div)
+
+	_elder_alert_text = RichTextLabel.new()
+	_elder_alert_text.bbcode_enabled = false
+	_elder_alert_text.fit_content = true
+	_elder_alert_text.scroll_active = false
+	_elder_alert_text.custom_minimum_size = Vector2(0, 74)
+	_elder_alert_text.add_theme_font_size_override("normal_font_size", 21)
+	_elder_alert_text.add_theme_font_size_override("bold_font_size", 21)
+	_elder_alert_text.add_theme_color_override("default_color", Color("#F8FAFC"))
+	right_vbox.add_child(_elder_alert_text)
+
+	var footer := HBoxContainer.new()
+	footer.alignment = BoxContainer.ALIGNMENT_CENTER
+	right_vbox.add_child(footer)
+
+	_elder_alert_dots = HBoxContainer.new()
+	_elder_alert_dots.add_theme_constant_override("separation", 6)
+	footer.add_child(_elder_alert_dots)
+
+	var footer_spacer := Control.new()
+	footer_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	footer.add_child(footer_spacer)
+
+	var esc_hint := Label.new()
+	esc_hint.text = "[Esc] Close   "
+	esc_hint.add_theme_font_size_override("font_size", 13)
+	esc_hint.add_theme_color_override("font_color", Color("#94A3B8"))
+	footer.add_child(esc_hint)
+
+	_elder_alert_btn = Button.new()
+	_elder_alert_btn.focus_mode = Control.FOCUS_NONE
+	_elder_alert_btn.add_theme_font_size_override("font_size", 15)
+	_elder_alert_btn.add_theme_color_override("font_color", Color("#111726"))
+	_elder_alert_btn.add_theme_color_override("font_hover_color", Color("#111726"))
+	_elder_alert_btn.add_theme_color_override("font_pressed_color", Color("#111726"))
+	var btn_sb := StyleBoxFlat.new()
+	btn_sb.bg_color = Color("#FFC93C")
+	btn_sb.set_corner_radius_all(6)
+	btn_sb.content_margin_left = 14
+	btn_sb.content_margin_right = 14
+	btn_sb.content_margin_top = 6
+	btn_sb.content_margin_bottom = 6
+	_elder_alert_btn.add_theme_stylebox_override("normal", btn_sb)
+	var btn_hover := btn_sb.duplicate() as StyleBoxFlat
+	btn_hover.bg_color = Color("#FFE14D")
+	_elder_alert_btn.add_theme_stylebox_override("hover", btn_hover)
+	_elder_alert_btn.add_theme_stylebox_override("pressed", btn_hover)
+	_elder_alert_btn.pressed.connect(func() -> void:
+		if _elder_alert_input_lock <= 0.0:
+			_advance_elder_alert()
+	)
+	footer.add_child(_elder_alert_btn)
+
+
+func show_elder_guard_alert(remaining_guards: int) -> void:
+	if _victory_shown or _death_shown or _death_pending or _elder_alert_active:
+		return
+	if _elder_alert_overlay == null:
+		return
+	var count: int = maxi(remaining_guards, 1)
+	var guard_word: String = "guard" if count == 1 else "guards"
+	_elder_alert_lines = [
+		"Hold on, Patch! Lord Glitch vanished behind his shield and summoned reinforcements—%d %s stand in the Citadel!" % [count, guard_word],
+		"Patch and defeat ALL %d %s with [J], [K], or [L] to shatter the barrier and force Lord Glitch to reappear!" % [count, guard_word],
+	]
+	_elder_alert_idx = 0
+	_elder_alert_active = true
+	_elder_alert_input_lock = 0.30
+	_elder_alert_prev_paused = get_tree().paused
+	get_tree().paused = true
+	_overlay_box.visible = false
+	AudioManager.set_bgm_volume(-8.0, 0.18)
+
+	_elder_alert_overlay.visible = true
+	_elder_alert_dim.modulate.a = 0.0
+	_elder_alert_card.modulate.a = 0.0
+	var intro := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_parallel(true)
+	intro.tween_property(_elder_alert_dim, "modulate:a", 1.0, 0.18)
+	intro.tween_property(_elder_alert_card, "modulate:a", 1.0, 0.20)
+
+	if _elder_alert_pulse_tween != null and _elder_alert_pulse_tween.is_valid():
+		_elder_alert_pulse_tween.kill()
+	_elder_alert_pulse_tween = create_tween().set_loops().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	_elder_alert_pulse_tween.tween_property(_elder_alert_card_style, "border_color", Color("#FF3D6E"), 0.50)
+	_elder_alert_pulse_tween.tween_property(_elder_alert_card_style, "border_color", Color("#FFC93C"), 0.50)
+
+	_show_elder_alert_line()
+
+
+func _advance_elder_alert() -> void:
+	if not _elder_alert_active:
+		return
+	if _elder_alert_typing:
+		if _elder_alert_type_tween != null and _elder_alert_type_tween.is_valid():
+			_elder_alert_type_tween.kill()
+		_elder_alert_text.visible_ratio = 1.0
+		_elder_alert_typing = false
+		_elder_alert_btn.modulate.a = 1.0
+		return
+	_elder_alert_idx += 1
+	if _elder_alert_idx >= _elder_alert_lines.size():
+		_close_elder_alert()
+	else:
+		_show_elder_alert_line()
+
+
+func _show_elder_alert_line() -> void:
+	AudioManager.play_sfx("dialogue_blip", -2.0, 1.0, 0.05)
+	_elder_alert_counter.text = "%d / %d" % [_elder_alert_idx + 1, _elder_alert_lines.size()]
+	for c in _elder_alert_dots.get_children():
+		c.queue_free()
+	for i in _elder_alert_lines.size():
+		var dot := ColorRect.new()
+		dot.custom_minimum_size = Vector2(22 if i == _elder_alert_idx else 8, 6)
+		dot.color = Color("#FFC93C") if i == _elder_alert_idx else Color("#3B4C66")
+		_elder_alert_dots.add_child(dot)
+
+	var is_last: bool = _elder_alert_idx == _elder_alert_lines.size() - 1
+	_elder_alert_btn.text = "[E] / [SPACE] RESUME FIGHT" if is_last else "[E] / [SPACE] NEXT  ▸"
+
+	var line: String = _elder_alert_lines[_elder_alert_idx]
+	_set_elder_alert_text(line)
+	_elder_alert_text.visible_ratio = 0.0
+
+	if _elder_alert_type_tween != null and _elder_alert_type_tween.is_valid():
+		_elder_alert_type_tween.kill()
+	_elder_alert_typing = true
+	_elder_alert_blip_timer = 0.0
+	_elder_alert_btn.modulate.a = 0.55
+
+	var duration: float = clampf(float(maxi(line.length(), 1)) / 52.0, 0.30, 1.80)
+	_elder_alert_type_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	_elder_alert_type_tween.tween_property(_elder_alert_text, "visible_ratio", 1.0, duration)
+	_elder_alert_type_tween.tween_callback(func() -> void:
+		_elder_alert_typing = false
+		_elder_alert_btn.modulate.a = 1.0
+	)
+
+
+func _set_elder_alert_text(raw: String) -> void:
+	_elder_alert_text.clear()
+	var cursor: int = 0
+	for m in _elder_alert_keycap_regex.search_all(raw):
+		var start: int = m.get_start()
+		var token: String = m.get_string()
+		if start > cursor:
+			_elder_alert_text.add_text(raw.substr(cursor, start - cursor))
+		if token.to_upper() in ELDER_ALERT_KEYCAPS:
+			_elder_alert_text.push_bold()
+			_elder_alert_text.push_color(Color("#FFC93C"))
+			_elder_alert_text.add_text(token)
+			_elder_alert_text.pop()
+			_elder_alert_text.pop()
+		else:
+			_elder_alert_text.add_text(token)
+		cursor = m.get_end()
+	if cursor < raw.length():
+		_elder_alert_text.add_text(raw.substr(cursor))
+
+
+func _close_elder_alert(force_silent: bool = false) -> void:
+	if not _elder_alert_active:
+		return
+	if _elder_alert_type_tween != null and _elder_alert_type_tween.is_valid():
+		_elder_alert_type_tween.kill()
+	if _elder_alert_pulse_tween != null and _elder_alert_pulse_tween.is_valid():
+		_elder_alert_pulse_tween.kill()
+	_elder_alert_typing = false
+	_elder_alert_active = false
+	_elder_alert_idx = 0
+	if _elder_alert_overlay != null:
+		_elder_alert_overlay.visible = false
+	if not force_silent:
+		AudioManager.play_sfx("ui_click", -3.0, 1.0, 0.03)
+		AudioManager.set_bgm_volume(0.0, 0.25)
+	if not _victory_shown and not _death_shown:
+		var tree := get_tree()
+		if tree != null:
+			tree.paused = _elder_alert_prev_paused
 
 
 # ==============================================================================
