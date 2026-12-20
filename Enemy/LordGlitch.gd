@@ -85,6 +85,7 @@ var _pending_guard_spawns: int = 0
 var _guard_callout_timer: float = 0.0
 var _last_guard_count: int = -1
 var _guard_alert_emitted: bool = false
+var _post_alert_projectile_clear_pending: bool = false
 var _dropping_through: bool = false
 
 var _volley_aim_dir: Vector2 = Vector2.LEFT
@@ -261,20 +262,24 @@ func _enter_state(new_state: State, duration: float = 0.0) -> void:
 			_spawn_callout("0xFF", Color("#FF3D6E"))
 		State.PHASE_SHIFT:
 			_cleanup_slam_marker()
+			_clear_all_projectiles()
 			velocity = Vector2.ZERO
 			sprite.play(&"Hit")
 			_spawn_glitch_burst(global_position, Color("#FF3D6E"), Color("#FFE14D"), 22)
 			_spawn_callout("OVERCLOCK CORRUPTION!!", Color("#FFE14D"))
 			_shake_camera(10.0, 0.4)
 			AudioManager.play_sfx("boss_roar", 0.5, 1.12, 0.02)
+			_mark_phase2_guards_for_full_heal()
 			phase_changed.emit(2)
 		State.WAIT_FOR_GUARDS:
 			_cleanup_slam_marker()
+			_clear_all_projectiles()
 			velocity = Vector2.ZERO
 			_dropping_through = false
 			_guard_callout_timer = 2.6
 			_last_guard_count = -1
 			_guard_alert_emitted = false
+			_post_alert_projectile_clear_pending = false
 			visible = false
 			collision_layer = 0
 			collision_mask = 0
@@ -285,6 +290,7 @@ func _enter_state(new_state: State, duration: float = 0.0) -> void:
 			AudioManager.play_sfx("boss_blink", 0.0, 0.92, 0.02)
 			_spawn_glitch_burst(global_position, Color("#A855F7"), Color("#FF3D6E"), 20)
 			_spawn_callout("DEFEAT THE GUARDS FIRST!", Color("#FFE14D"))
+			_mark_phase2_guards_for_full_heal()
 			global_position = _home_pos
 		State.DEFEATED:
 			is_dead = true
@@ -397,8 +403,9 @@ func _process_state(delta: float) -> void:
 		State.PHASE_SHIFT:
 			_apply_gravity(delta)
 			velocity.x = 0.0
+			_clear_all_projectiles()
 			if _state_timer <= 0.0:
-				_fire_shockwaves()
+				_clear_all_projectiles()
 				if not _summoned_reinforcement:
 					_summoned_reinforcement = true
 					_summon_phase2_reinforcements()
@@ -410,6 +417,7 @@ func _process_state(delta: float) -> void:
 		State.WAIT_FOR_GUARDS:
 			velocity = Vector2.ZERO
 			if _pending_guard_spawns > 0:
+				_clear_all_projectiles()
 				return
 			var remaining: int = _count_living_guards()
 			if remaining <= 0:
@@ -421,9 +429,14 @@ func _process_state(delta: float) -> void:
 				_guard_alert_emitted = true
 				_last_guard_count = remaining
 				_guard_callout_timer = 2.8
+				_clear_all_projectiles()
+				_post_alert_projectile_clear_pending = true
 				guards_phase_started.emit(remaining)
 				guards_count_changed.emit(remaining)
 				return
+			if _post_alert_projectile_clear_pending:
+				_post_alert_projectile_clear_pending = false
+				_clear_all_projectiles()
 			_guard_callout_timer -= delta
 			var count_changed: bool = remaining != _last_guard_count
 			if count_changed or _guard_callout_timer <= 0.0:
@@ -527,7 +540,7 @@ func _spawn_shockwave(origin: Vector2, dir: int, speed: float) -> void:
 
 	var hit_flag := {"done": false}
 	wave.body_entered.connect(func(body: Node2D) -> void:
-		if hit_flag["done"] or body == self:
+		if hit_flag["done"] or not is_instance_valid(wave) or wave.is_queued_for_deletion() or body == self:
 			return
 		if body.is_in_group("player") and body.has_method("take_damage"):
 			hit_flag["done"] = true
@@ -615,7 +628,7 @@ func _spawn_glitch_bolt(origin: Vector2, dir_vec: Vector2, speed: float) -> void
 
 	var hit_flag := {"done": false}
 	bolt.body_entered.connect(func(body: Node2D) -> void:
-		if hit_flag["done"] or body == self:
+		if hit_flag["done"] or not is_instance_valid(bolt) or bolt.is_queued_for_deletion() or body == self:
 			return
 		if body.is_in_group("player") and body.has_method("take_damage"):
 			hit_flag["done"] = true
@@ -722,6 +735,8 @@ func _finish_summon_bug(parent_node: Node, bug: Node2D, spawn_pos: Vector2) -> v
 	bug.set("lunge_speed", 300.0)
 	bug.set("telegraph_time", 0.42)
 	bug.set("attack_cooldown", 1.25)
+	bug.set("drop_health_on_death", true)
+	bug.set("health_drop_full_hp", 1)
 
 	if target_parent is Node2D:
 		bug.position = (target_parent as Node2D).to_local(spawn_pos)
@@ -750,6 +765,8 @@ func _finish_summon_drone(parent_node: Node, drone: Node2D, spawn_pos: Vector2) 
 	drone.set("fire_cooldown", 2.2)
 	drone.set("telegraph_duration", 0.60)
 	drone.set("orb_speed", 365.0)
+	drone.set("drop_health_on_death", true)
+	drone.set("health_drop_full_hp", 1)
 
 	if target_parent is Node2D:
 		drone.position = (target_parent as Node2D).to_local(spawn_pos)
@@ -1321,3 +1338,37 @@ func _spawn_dropped_bit(parent_node: Node, bit_scene: PackedScene, origin: Vecto
 	bit.global_position = origin
 	if bit.has_method("launch_drop"):
 		bit.launch_drop(spread)
+
+
+func _clear_all_projectiles() -> void:
+	var tree := get_tree()
+	if tree == null:
+		return
+	for group_name in ["boss_projectile", "enemy_projectile"]:
+		for proj in tree.get_nodes_in_group(group_name):
+			if not is_instance_valid(proj) or proj.is_queued_for_deletion():
+				continue
+			if proj is CanvasItem:
+				(proj as CanvasItem).visible = false
+			if proj is Area2D:
+				var area := proj as Area2D
+				area.set_deferred("monitoring", false)
+				area.set_deferred("monitorable", false)
+				area.set_deferred("collision_layer", 0)
+				area.set_deferred("collision_mask", 0)
+			proj.process_mode = Node.PROCESS_MODE_DISABLED
+			proj.queue_free()
+
+
+func _mark_phase2_guards_for_full_heal() -> void:
+	if get_tree() == null:
+		return
+	for node in get_tree().get_nodes_in_group("enemy"):
+		if node == self or not is_instance_valid(node) or node.is_queued_for_deletion():
+			continue
+		if bool(node.get("is_dead")):
+			continue
+		if "drop_health_on_death" in node:
+			node.set("drop_health_on_death", true)
+		if "health_drop_full_hp" in node:
+			node.set("health_drop_full_hp", 1)

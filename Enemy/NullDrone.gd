@@ -29,6 +29,7 @@ const DRONE_SVG_PATH: String = "res://Assets/NullDrone.svg"
 @export var bits_dropped: int = 3
 @export var drop_health_on_death: bool = true
 @export var health_drop_shards: int = 2 # 2 = 2/8 (1/4) HP bar (4 drones = +1 HP)
+@export var health_drop_full_hp: int = 0 # If > 0, dropped pickup heals this many full HP bars
 
 
 # ==============================================================================
@@ -395,7 +396,7 @@ func _spawn_dropped_bit(
 
 func _drop_health() -> bool:
 	var parent_node := get_parent()
-	if parent_node == null or not drop_health_on_death or health_drop_shards <= 0:
+	if parent_node == null or not drop_health_on_death or (health_drop_shards <= 0 and health_drop_full_hp <= 0):
 		return false
 
 	var health_scene: PackedScene = load(HEALTH_SCENE_PATH) as PackedScene if ResourceLoader.exists(HEALTH_SCENE_PATH) else null
@@ -415,6 +416,7 @@ func _drop_health() -> bool:
 		return false
 
 	pickup.set("shard_value", health_drop_shards)
+	pickup.set("full_hp_value", health_drop_full_hp)
 
 	var origin: Vector2 = global_position
 	if parent_node is Node2D:

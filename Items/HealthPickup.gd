@@ -6,6 +6,7 @@ extends Area2D
 # ==============================================================================
 @export var shard_value: int = 1      # 1 = 1/8 bar, 2 = 2/8 (1/4) bar
 @export var shards_per_hp: int = 8    # 8 shards = +1 full HP
+@export var full_hp_value: int = 0    # If > 0, heals this many full HP bars directly
 @export var lifetime: float = 14.0
 @export var magnet_range: float = 72.0
 @export var magnet_speed: float = 280.0
@@ -83,7 +84,7 @@ func _physics_process(delta: float) -> void:
 			_step_falling(delta)
 
 	if _visual_root != null:
-		var base_scale: float = 1.15 if shard_value >= 2 else 0.95
+		var base_scale: float = 1.32 if full_hp_value > 0 else (1.15 if shard_value >= 2 else 0.95)
 		var pulse: float = base_scale * (1.0 + sin(_bob_time * 1.4) * 0.08)
 		_visual_root.scale = Vector2(pulse, pulse)
 
@@ -167,12 +168,18 @@ func _collect(body: Node2D) -> void:
 	var gained_shards: int = maxi(shard_value, 1)
 	var gs := get_node_or_null("/root/GameState")
 	var current_shards: int = int(gs.health_shards) if (gs != null and "health_shards" in gs) else int(body.get_meta("health_shards", 0))
-	var total_shards: int = current_shards + gained_shards
 	var full_hp_gained: int = 0
-	while total_shards >= needed:
-		total_shards -= needed
-		full_hp_gained += 1
-	var remaining_shards: int = total_shards
+	var remaining_shards: int = current_shards
+	if full_hp_value > 0:
+		full_hp_gained = full_hp_value
+		var gs_per_hp: int = int(gs.health_shards_per_hp) if (gs != null and "health_shards_per_hp" in gs) else needed
+		remaining_shards = maxi(current_shards, 0) % maxi(gs_per_hp, 1)
+	else:
+		var total_shards: int = current_shards + gained_shards
+		while total_shards >= needed:
+			total_shards -= needed
+			full_hp_gained += 1
+		remaining_shards = total_shards
 
 	if full_hp_gained > 0:
 		body.heal(full_hp_gained)
@@ -256,7 +263,7 @@ func _ensure_nodes() -> void:
 
 		var halo := Polygon2D.new()
 		halo.polygon = _build_circle(13.5, 12)
-		halo.color = Color("#4ADE80", 0.28)
+		halo.color = Color("#FFE14D", 0.42) if full_hp_value > 0 else Color("#4ADE80", 0.28)
 		_visual_root.add_child(halo)
 
 		var badge := Polygon2D.new()

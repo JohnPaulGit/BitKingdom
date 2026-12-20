@@ -33,6 +33,7 @@ const HEALTH_SCRIPT_PATH: String = "res://Items/HealthPickup.gd"
 @export var bits_dropped: int = 2
 @export var drop_health_on_death: bool = true
 @export var health_drop_shards: int = 1 # 1 = 1/8 HP bar (8 bugs = +1 HP)
+@export var health_drop_full_hp: int = 0 # If > 0, dropped pickup heals this many full HP bars
 
 
 # ==============================================================================
@@ -447,7 +448,7 @@ func _spawn_dropped_bit(
 
 func _drop_health() -> bool:
 	var parent_node: Node = get_parent()
-	if parent_node == null or not drop_health_on_death or health_drop_shards <= 0:
+	if parent_node == null or not drop_health_on_death or (health_drop_shards <= 0 and health_drop_full_hp <= 0):
 		return false
 
 	var health_scene: PackedScene = load(HEALTH_SCENE_PATH) as PackedScene if ResourceLoader.exists(HEALTH_SCENE_PATH) else null
@@ -467,6 +468,7 @@ func _drop_health() -> bool:
 		return false
 
 	pickup.set("shard_value", health_drop_shards)
+	pickup.set("full_hp_value", health_drop_full_hp)
 
 	var origin: Vector2 = global_position + Vector2(0.0, -14.0)
 	if parent_node is Node2D:
