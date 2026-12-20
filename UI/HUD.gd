@@ -118,6 +118,7 @@ var _death_hint_label: Label
 var _death_shown: bool = false
 var _death_input_ready: bool = false
 var _death_pending: bool = false
+var _qrf_retrying: bool = false
 
 # --- Victory Screen UI ---
 const VICTORY_TITLE_TEXT: String = "BIT KINGDOM RESTORED!"
@@ -200,6 +201,9 @@ func _exit_tree() -> void:
 	var gs := get_node_or_null("/root/GameState")
 	if gs != null and gs.has_signal("health_shards_changed") and gs.health_shards_changed.is_connected(_on_health_shards_changed):
 		gs.health_shards_changed.disconnect(_on_health_shards_changed)
+	var am := get_node_or_null("/root/AudioManager")
+	if am != null and am.has_signal("settings_changed") and am.settings_changed.is_connected(_sync_audio_ui):
+		am.settings_changed.disconnect(_sync_audio_ui)
 
 
 func _process(delta: float) -> void:
@@ -241,31 +245,31 @@ func _unhandled_input(event: InputEvent) -> void:
 			var code: int = event.physical_keycode
 			if _elder_alert_input_lock <= 0.0:
 				if code == KEY_E or code == KEY_SPACE or code == KEY_ENTER or code == KEY_KP_ENTER:
+					_qrf_mark_input_handled()
 					_advance_elder_alert()
-					get_viewport().set_input_as_handled()
 					return
 				elif code == KEY_ESCAPE:
+					_qrf_mark_input_handled()
 					_close_elder_alert()
-					get_viewport().set_input_as_handled()
 					return
 			if code in [KEY_A, KEY_S, KEY_D, KEY_W, KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN, KEY_J, KEY_K, KEY_L, KEY_SHIFT, KEY_E, KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE]:
-				get_viewport().set_input_as_handled()
+				_qrf_mark_input_handled()
 		return
 	if _victory_shown:
 		return
 	if _death_shown:
-		if _death_input_ready and event is InputEventKey and event.pressed and not event.echo:
+		if _death_input_ready and not _qrf_retrying and event is InputEventKey and event.pressed and not event.echo:
 			if event.physical_keycode == KEY_R:
+				_qrf_mark_input_handled()
 				AudioManager.play_sfx("ui_click", -3.0, 1.0, 0.03)
 				_on_retry_pressed()
-				get_viewport().set_input_as_handled()
 		return
 	if _death_pending:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_ESCAPE and _patch and not _patch.is_dead:
+			_qrf_mark_input_handled()
 			_toggle_pause()
-			get_viewport().set_input_as_handled()
 
 
 func _toggle_pause() -> void:
@@ -1135,7 +1139,7 @@ func _spawn_death_particles() -> void:
 		Color("#7CF5FF"),
 		Color("#FFC93C"),
 	]
-	var view_size: Vector2 = get_viewport().get_visible_rect().size
+	var view_size: Vector2 = _qrf_get_view_size()
 	for i in 24:
 		var p := ColorRect.new()
 		var w: float = randf_range(4.0, 14.0) if i % 3 == 0 else randf_range(4.0, 8.0)
@@ -1153,7 +1157,7 @@ func _spawn_death_particles() -> void:
 func _animate_death_particle(p: ColorRect, start_delay: float = 0.0) -> void:
 	if not is_instance_valid(p) or not p.is_inside_tree() or not _death_shown:
 		return
-	var vs: Vector2 = get_viewport().get_visible_rect().size
+	var vs: Vector2 = _qrf_get_view_size()
 	var duration: float = randf_range(3.6, 6.2)
 	var hop_x: float = clampf(p.position.x + randf_range(-28.0, 28.0), 8.0, maxf(vs.x - 16.0, 40.0))
 
@@ -1163,7 +1167,7 @@ func _animate_death_particle(p: ColorRect, start_delay: float = 0.0) -> void:
 	tw.chain().tween_callback(func() -> void:
 		if not is_instance_valid(p) or not p.is_inside_tree() or not _death_shown:
 			return
-		var cur_vs: Vector2 = get_viewport().get_visible_rect().size
+		var cur_vs: Vector2 = _qrf_get_view_size()
 		p.position = Vector2(randf_range(16.0, maxf(cur_vs.x - 16.0, 60.0)), -18.0)
 		_animate_death_particle(p, 0.0)
 	)
@@ -1711,29 +1715,45 @@ func _make_victory_button(label_text: String, border_col: Color) -> Button:
 
 
 func _on_retry_pressed() -> void:
-	get_tree().paused = false
+	if _qrf_retrying:
+		return
+	var tree := get_tree()
+	if tree == null:
+		return
+
+	_qrf_retrying = true
+	_death_input_ready = false
+	tree.paused = false
+
 	var gs := get_node_or_null("/root/GameState")
 	if gs != null and gs.has_method("clear_active_checkpoint"):
 		gs.clear_active_checkpoint()
 	if gs != null and gs.has_method("clear_health_shards"):
 		gs.clear_health_shards()
-	get_tree().reload_current_scene()
+
+	call_deferred("_qrf_execute_reload")
 
 
 func _on_victory_rematch_pressed() -> void:
-	get_tree().paused = false
+	if _qrf_retrying:
+		return
+	var tree := get_tree()
+	if tree == null:
+		return
+	_qrf_retrying = true
+	tree.paused = false
 	var gs := get_node_or_null("/root/GameState")
 	if gs != null and gs.has_method("rollback_uncommitted"):
 		gs.rollback_uncommitted()
 	if gs != null and gs.has_method("clear_health_shards"):
 		gs.clear_health_shards()
 	var current_path: String = ""
-	if get_tree().current_scene != null:
-		current_path = get_tree().current_scene.scene_file_path
+	if tree.current_scene != null:
+		current_path = tree.current_scene.scene_file_path
 	if not current_path.is_empty() and gs != null and gs.has_method("transition_to_scene"):
 		gs.transition_to_scene(current_path, 0, true)
 	else:
-		get_tree().reload_current_scene()
+		call_deferred("_qrf_execute_reload")
 
 
 func _format_battle_time(total_secs: float) -> String:
@@ -1773,7 +1793,7 @@ func _spawn_victory_particles() -> void:
 		Color("#3A86FF"),
 		Color("#FF3D6E"),
 	]
-	var view_size: Vector2 = get_viewport().get_visible_rect().size
+	var view_size: Vector2 = _qrf_get_view_size()
 	for i in 26:
 		var p := ColorRect.new()
 		var sz: float = randf_range(5.0, 11.0)
@@ -1800,7 +1820,7 @@ func _animate_victory_particle(p: ColorRect, start_delay: float = 0.0) -> void:
 	tw.chain().tween_callback(func() -> void:
 		if not is_instance_valid(p) or not p.is_inside_tree() or not _victory_shown:
 			return
-		var vs: Vector2 = get_viewport().get_visible_rect().size
+		var vs: Vector2 = _qrf_get_view_size()
 		p.position = Vector2(randf_range(20.0, maxf(vs.x - 20.0, 60.0)), vs.y + 18.0)
 		_animate_victory_particle(p, 0.0)
 	)
@@ -2328,7 +2348,13 @@ func _close_elder_alert(force_silent: bool = false) -> void:
 # 5. SIGNAL HANDLERS, ENEMY HOOKS & NAVIGATION
 # ==============================================================================
 func _return_to_main_menu() -> void:
-	get_tree().paused = false
+	if _qrf_retrying:
+		return
+	var tree := get_tree()
+	if tree == null:
+		return
+	_qrf_retrying = true
+	tree.paused = false
 	var gs := get_node_or_null("/root/GameState")
 	if gs != null and gs.has_method("rollback_uncommitted"):
 		gs.rollback_uncommitted()
@@ -2337,7 +2363,7 @@ func _return_to_main_menu() -> void:
 	if gs != null and gs.has_method("transition_to_scene"):
 		gs.transition_to_scene(main_menu_path, 0, false)
 	else:
-		get_tree().change_scene_to_file(main_menu_path)
+		call_deferred("_qrf_execute_change_scene", main_menu_path)
 
 
 func _on_health_changed(current_hp: int, max_hp: int) -> void:
@@ -2486,3 +2512,43 @@ func _clear_defeat_toast() -> void:
 		_defeat_toast_tween.kill()
 	if _defeat_toast != null:
 		_defeat_toast.visible = false
+
+
+func _qrf_execute_reload() -> void:
+	var tree := get_tree()
+	if tree == null:
+		_qrf_retrying = false
+		return
+	var err: Error = tree.reload_current_scene()
+	if err != OK:
+		_qrf_retrying = false
+		if _death_shown:
+			_death_input_ready = true
+		push_error("HUD: reload_current_scene() failed with error %d" % err)
+
+
+func _qrf_mark_input_handled() -> void:
+	if not is_inside_tree():
+		return
+	var vp := get_viewport()
+	if vp != null:
+		vp.set_input_as_handled()
+
+
+func _qrf_execute_change_scene(scene_path: String) -> void:
+	var tree := get_tree()
+	if tree == null:
+		_qrf_retrying = false
+		return
+	var err: Error = tree.change_scene_to_file(scene_path)
+	if err != OK:
+		_qrf_retrying = false
+		push_error("HUD: change_scene_to_file(%s) failed with error %d" % [scene_path, err])
+
+
+func _qrf_get_view_size() -> Vector2:
+	if is_inside_tree():
+		var vp := get_viewport()
+		if vp != null:
+			return vp.get_visible_rect().size
+	return Vector2(1152.0, 648.0)
