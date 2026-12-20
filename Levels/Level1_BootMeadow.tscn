@@ -118,7 +118,6 @@ offset_left = 6312.0
 offset_top = 382.0
 offset_right = 6552.0
 offset_bottom = 412.0
-text = "[E] BYTE'S SHOP"
 horizontal_alignment = 1
 
 [node name="ElderRoot_1_Controls" parent="." unique_id=1204000301 instance=ExtResource("6_elder")]
