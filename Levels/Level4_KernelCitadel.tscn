@@ -58,10 +58,10 @@ arena_half_width = 660.0
 max_hp = 240
 attack_damage = 2
 bits_dropped = 25
-stalk_speed = 215.0
-dash_speed = 670.0
-shockwave_speed = 455.0
-bolt_speed = 445.0
+stalk_speed = 175.0
+dash_speed = 540.0
+shockwave_speed = 360.0
+bolt_speed = 345.0
 
 [node name="Enemies" type="Node2D" parent="." unique_id=340533639]
 

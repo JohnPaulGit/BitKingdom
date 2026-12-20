@@ -24,16 +24,16 @@ const GLITCH_TOKENS: Array[String] = ["ERR", "0xFF", "NULL", "NaN", "SEG", "404"
 @export_group("Health & Phases")
 @export var max_hp: int = 240
 @export var phase2_hp_ratio: float = 0.5
-@export var hurt_invuln_time: float = 0.24
+@export var hurt_invuln_time: float = 0.20
 @export var attack_damage: int = 2
 @export var bits_dropped: int = 25
 
 @export_group("Movement & Attacks")
-@export var stalk_speed: float = 215.0
-@export var dash_speed: float = 670.0
+@export var stalk_speed: float = 175.0
+@export var dash_speed: float = 540.0
 @export var slam_jump_velocity: float = -540.0
-@export var shockwave_speed: float = 455.0
-@export var bolt_speed: float = 445.0
+@export var shockwave_speed: float = 360.0
+@export var bolt_speed: float = 345.0
 
 
 # ==============================================================================
@@ -65,6 +65,8 @@ var is_dead: bool = false
 
 var _state: State = State.DORMANT
 var _state_timer: float = 0.0
+var _charge_duration: float = 0.0
+var _charge_spark_timer: float = 0.0
 var _hurt_cd: float = 0.0
 var _flash_timer: float = 0.0
 var _afterimage_timer: float = 0.0
@@ -75,8 +77,14 @@ var _slam_landed: bool = false
 var _phase2_triggered: bool = false
 var _summoned_reinforcement: bool = false
 var _dropping_through: bool = false
-var _pending_followup_volley: bool = false
-var _followup_volley_timer: float = 0.0
+
+var _volley_aim_dir: Vector2 = Vector2.LEFT
+var _volley_aim_locked: bool = false
+var _active_telegraphs: Array[Node] = []
+var _dash_line: Line2D = null
+var _slam_marker: Node2D = null
+var _volley_aim_line: Line2D = null
+var _charge_orb: Polygon2D = null
 
 var _home_pos: Vector2 = Vector2.ZERO
 var _arena_min_x: float = 0.0
@@ -84,6 +92,7 @@ var _arena_max_x: float = 0.0
 var _patch: CharacterBody2D = null
 var _patch_ignored: bool = false
 var _base_sprite_scale: Vector2 = Vector2(0.42, 0.42)
+var _base_sprite_pos: Vector2 = Vector2(0.0, -8.0)
 
 
 # ==============================================================================
@@ -99,6 +108,7 @@ func _ready() -> void:
 	_arena_min_x = _home_pos.x - arena_half_width
 	_arena_max_x = _home_pos.x + arena_half_width
 	_base_sprite_scale = sprite.scale
+	_base_sprite_pos = sprite.position
 
 	hurtbox.add_to_group("enemy_hurtbox")
 	hurtbox.area_entered.connect(_on_hurtbox_area_entered)
@@ -115,7 +125,6 @@ func _physics_process(delta: float) -> void:
 	if is_dead:
 		collision_mask = 1
 		_dropping_through = false
-		_pending_followup_volley = false
 		velocity.x = move_toward(velocity.x, 0.0, 900.0 * delta)
 		_apply_gravity(delta)
 		move_and_slide()
@@ -135,21 +144,17 @@ func _physics_process(delta: float) -> void:
 
 	# Pause aggression gracefully if Patch dies
 	if _patch == null or not is_instance_valid(_patch) or _patch.is_dead:
-		_pending_followup_volley = false
+		_clear_telegraphs()
+		_cleanup_slam_marker()
 		_update_platform_passthrough()
 		velocity.x = move_toward(velocity.x, 0.0, 800.0 * delta)
 		_apply_gravity(delta)
 		move_and_slide()
 		_enforce_floor_safety()
+		sprite.position = _base_sprite_pos
 		if sprite.animation != &"Idle":
 			sprite.play(&"Idle")
 		return
-
-	if _pending_followup_volley and _state != State.PHASE_SHIFT:
-		_followup_volley_timer -= delta
-		if _followup_volley_timer <= 0.0:
-			_pending_followup_volley = false
-			_fire_glitch_volley(true)
 
 	_process_state(delta)
 	_update_platform_passthrough()
@@ -172,14 +177,23 @@ func activate_boss() -> void:
 	_spawn_callout("KERNEL LOCKED // ERASE PATCH!", Color("#FF3D6E"))
 	AudioManager.play_sfx("boss_roar", 0.0, 1.0, 0.03)
 	boss_activated.emit(boss_name, hp, max_hp)
-	_enter_state(State.RECOVER, 0.50)
+	_enter_state(State.RECOVER, 0.75)
 
 
 func _enter_state(new_state: State, duration: float = 0.0) -> void:
+	_clear_telegraphs()
+	if new_state != State.SLAM_AIR:
+		_cleanup_slam_marker()
+
 	_state = new_state
 	_state_timer = duration
+	_charge_duration = maxf(duration, 0.01)
+	_charge_spark_timer = 0.0
 	sprite.scale = _base_sprite_scale
+	sprite.position = _base_sprite_pos
 	sprite.speed_scale = 1.0
+	if _flash_timer <= 0.0:
+		sprite.modulate = Color(1.18, 0.86, 1.0, 1.0) if phase == 2 and not is_dead else Color.WHITE
 
 	match new_state:
 		State.RECOVER:
@@ -189,18 +203,19 @@ func _enter_state(new_state: State, duration: float = 0.0) -> void:
 			sprite.play(&"Move")
 		State.DASH_WINDUP:
 			_face_patch()
-			velocity.x = -facing * 70.0
+			velocity.x = -facing * 65.0
 			sprite.play(&"Idle")
-			_spawn_telegraph_ring(Color("#FF3D6E"))
-			_spawn_callout("!", Color("#FFE14D"))
+			_spawn_charge_ring(Color("#FF3D6E"), duration)
+			_spawn_dash_telegraph_line()
+			_spawn_callout("CHARGE!", Color("#FFE14D"))
 		State.DASHING:
 			AudioManager.play_sfx("boss_dash", -1.0)
-			var speed_mult: float = 1.24 if phase == 2 else 1.0
+			var speed_mult: float = 1.10 if phase == 2 else 1.0
 			velocity.x = facing * dash_speed * speed_mult
 			velocity.y = 0.0
 			_afterimage_timer = 0.0
 			sprite.play(&"Move")
-			sprite.speed_scale = 1.6
+			sprite.speed_scale = 1.45
 		State.SLAM_WINDUP:
 			_face_patch()
 			velocity.x = 0.0
@@ -210,23 +225,28 @@ func _enter_state(new_state: State, duration: float = 0.0) -> void:
 			sprite.play(&"Attack")
 			sprite.frame = 0
 			sprite.pause()
-			_spawn_telegraph_ring(Color("#FFE14D"))
+			_spawn_charge_ring(Color("#FFE14D"), duration)
+			_spawn_slam_target_marker(_slam_target_x)
+			_spawn_callout("SLAM!", Color("#FFE14D"))
 		State.SLAM_AIR:
 			sprite.play(&"Attack")
 			sprite.frame = 1
-			var jump_mult: float = 1.08 if phase == 2 else 1.0
+			var jump_mult: float = 1.04 if phase == 2 else 1.0
 			velocity.y = slam_jump_velocity * jump_mult
 			var dist_x: float = _slam_target_x - global_position.x
-			var air_time: float = maxf(abs(2.0 * velocity.y / maxf(gravity, 1.0)), 0.55)
-			velocity.x = clampf(dist_x / air_time, -460.0, 460.0)
+			var air_time: float = maxf(abs(2.0 * velocity.y / maxf(gravity, 1.0)), 0.58)
+			velocity.x = clampf(dist_x / air_time, -420.0, 420.0)
 		State.VOLLEY_CHARGE:
 			_face_patch()
 			velocity.x = 0.0
+			_volley_aim_locked = false
+			_volley_aim_dir = _compute_aim_dir_to_patch()
 			sprite.play(&"Idle")
-			_spawn_telegraph_ring(Color("#A855F7"))
+			_spawn_charge_ring(Color("#A855F7"), duration)
+			_spawn_volley_charge_visuals()
 			_spawn_callout("0xFF", Color("#FF3D6E"))
 		State.PHASE_SHIFT:
-			_pending_followup_volley = false
+			_cleanup_slam_marker()
 			velocity = Vector2.ZERO
 			sprite.play(&"Hit")
 			_spawn_glitch_burst(global_position, Color("#FF3D6E"), Color("#FFE14D"), 22)
@@ -238,7 +258,7 @@ func _enter_state(new_state: State, duration: float = 0.0) -> void:
 			is_dead = true
 			collision_mask = 1
 			_dropping_through = false
-			_pending_followup_volley = false
+			_cleanup_slam_marker()
 			velocity = Vector2(facing * -90.0, -140.0)
 			hurtbox.set_deferred("monitoring", false)
 			hurtbox.set_deferred("monitorable", false)
@@ -250,6 +270,7 @@ func _enter_state(new_state: State, duration: float = 0.0) -> void:
 
 func _process_state(delta: float) -> void:
 	_state_timer -= delta
+	var charge_progress: float = clampf(1.0 - _state_timer / maxf(_charge_duration, 0.01), 0.0, 1.0)
 
 	match _state:
 		State.RECOVER:
@@ -262,24 +283,32 @@ func _process_state(delta: float) -> void:
 		State.STALK:
 			_apply_gravity(delta)
 			_face_patch()
-			var speed_mult: float = 1.3 if phase == 2 else 1.0
+			var speed_mult: float = 1.12 if phase == 2 else 1.0
 			velocity.x = facing * stalk_speed * speed_mult
-			if abs(_patch.global_position.x - global_position.x) < 170.0 or _state_timer <= 0.0:
+			if abs(_patch.global_position.x - global_position.x) < 190.0 or _state_timer <= 0.0:
 				_choose_attack()
 
 		State.DASH_WINDUP:
 			_apply_gravity(delta)
-			velocity.x = move_toward(velocity.x, 0.0, 450.0 * delta)
-			sprite.scale = _base_sprite_scale * Vector2(0.92, 1.08)
+			velocity.x = move_toward(velocity.x, 0.0, 420.0 * delta)
+			sprite.scale = _base_sprite_scale * Vector2(lerpf(1.0, 0.85, charge_progress), lerpf(1.0, 1.12, charge_progress))
+			if _flash_timer <= 0.0:
+				sprite.modulate = Color.WHITE.lerp(Color(1.85, 0.65, 0.78, 1.0), charge_progress)
+			if charge_progress > 0.65:
+				sprite.position = _base_sprite_pos + Vector2(randf_range(-3.0, 3.0), 0.0)
+			_tick_charge_sparks(delta, Color("#FF3D6E"), Color("#FFE14D"))
+			if is_instance_valid(_dash_line):
+				_dash_line.default_color = Color("#FF3D6E", lerpf(0.32, 0.92, charge_progress))
 			if _state_timer <= 0.0:
 				sprite.scale = _base_sprite_scale
-				_enter_state(State.DASHING, 0.44 if phase == 1 else 0.38)
+				sprite.position = _base_sprite_pos
+				_enter_state(State.DASHING, 0.46 if phase == 1 else 0.42)
 
 		State.DASHING:
 			_apply_gravity(delta)
 			_afterimage_timer -= delta
 			if _afterimage_timer <= 0.0:
-				_afterimage_timer = 0.055
+				_afterimage_timer = 0.06
 				_spawn_afterimage()
 
 			var at_left_edge: bool = facing < 0 and global_position.x <= _arena_min_x + 20.0
@@ -290,33 +319,48 @@ func _process_state(delta: float) -> void:
 				velocity.x *= 0.2
 				if _dash_chains_left > 0:
 					_dash_chains_left -= 1
-					_enter_state(State.DASH_WINDUP, 0.24)
+					_enter_state(State.DASH_WINDUP, 0.48)
 				else:
-					_enter_state(State.RECOVER, 0.42 if phase == 1 else 0.28)
+					_enter_state(State.RECOVER, 0.68 if phase == 1 else 0.56)
 
 		State.SLAM_WINDUP:
 			_apply_gravity(delta)
-			sprite.scale = _base_sprite_scale * Vector2(1.12, 0.86)
+			sprite.scale = _base_sprite_scale * Vector2(lerpf(1.0, 1.18, charge_progress), lerpf(1.0, 0.80, charge_progress))
+			if _flash_timer <= 0.0:
+				sprite.modulate = Color.WHITE.lerp(Color(1.85, 1.48, 0.62, 1.0), charge_progress)
+			_tick_charge_sparks(delta, Color("#FFE14D"), Color("#FF3D6E"))
 			if _state_timer <= 0.0:
 				sprite.scale = _base_sprite_scale
-				_enter_state(State.SLAM_AIR, 1.6)
+				_enter_state(State.SLAM_AIR, 1.65)
 
 		State.SLAM_AIR:
-			var fall_boost: float = 1.35 if velocity.y > 0.0 else 1.0
+			var fall_boost: float = 1.25 if velocity.y > 0.0 else 1.0
 			velocity.y += gravity * fall_boost * delta
 			if velocity.y > 0.0 and is_on_floor() and not _slam_landed:
 				_slam_landed = true
+				_cleanup_slam_marker()
 				_on_slam_impact()
-				_enter_state(State.RECOVER, 0.50 if phase == 1 else 0.36)
+				_enter_state(State.RECOVER, 0.85 if phase == 1 else 0.68)
 			elif _state_timer <= 0.0:
-				_enter_state(State.RECOVER, 0.42 if phase == 1 else 0.30)
+				_cleanup_slam_marker()
+				_enter_state(State.RECOVER, 0.68 if phase == 1 else 0.55)
 
 		State.VOLLEY_CHARGE:
 			_apply_gravity(delta)
-			_face_patch()
+			# Lock aim direction during the final 0.20s so Patch gets a guaranteed dodge window
+			if not _volley_aim_locked:
+				_face_patch()
+				_volley_aim_dir = _compute_aim_dir_to_patch()
+				if _state_timer <= 0.20:
+					_volley_aim_locked = true
+			sprite.scale = _base_sprite_scale * lerpf(1.0, 1.10, charge_progress)
+			if _flash_timer <= 0.0:
+				sprite.modulate = Color.WHITE.lerp(Color(1.55, 0.72, 1.85, 1.0), charge_progress)
+			_update_volley_charge_visuals(charge_progress)
+			_tick_charge_sparks(delta, Color("#A855F7"), Color("#FF3D6E"))
 			if _state_timer <= 0.0:
-				_fire_glitch_volley(false)
-				_enter_state(State.RECOVER, 0.48 if phase == 1 else 0.34)
+				_fire_glitch_volley()
+				_enter_state(State.RECOVER, 0.78 if phase == 1 else 0.62)
 
 		State.PHASE_SHIFT:
 			_apply_gravity(delta)
@@ -325,8 +369,8 @@ func _process_state(delta: float) -> void:
 				_fire_shockwaves()
 				if not _summoned_reinforcement:
 					_summoned_reinforcement = true
-					_summon_phase2_bugs()
-				_enter_state(State.RECOVER, 0.32)
+					_summon_phase2_bug()
+				_enter_state(State.RECOVER, 0.70)
 
 
 func _choose_next_action() -> void:
@@ -334,15 +378,17 @@ func _choose_next_action() -> void:
 		return
 	var dist: float = abs(_patch.global_position.x - global_position.x)
 	if dist > 260.0 and randf() < 0.45:
-		_enter_state(State.STALK, 0.85 if phase == 1 else 0.55)
+		_enter_state(State.STALK, 0.95 if phase == 1 else 0.75)
 	else:
 		_choose_attack()
 
 
 func _choose_attack() -> void:
-	# Phase 2 occasionally blinks behind Patch before attacking
-	if phase == 2 and randf() < 0.35:
+	# Phase 2 occasionally blinks behind Patch, then gives extra charge time
+	var blink_extra_windup: float = 0.0
+	if phase == 2 and randf() < 0.25:
 		_perform_glitch_blink()
+		blink_extra_windup = 0.22
 
 	var options: Array[int] = [0, 1, 2]
 	options.erase(_last_attack_index)
@@ -351,12 +397,12 @@ func _choose_attack() -> void:
 
 	match pick:
 		0: # Corrupt Dash
-			_dash_chains_left = 2 if phase == 2 else 0
-			_enter_state(State.DASH_WINDUP, 0.36 if phase == 1 else 0.26)
+			_dash_chains_left = 1 if phase == 2 else 0 # 1 dash in P1, 2 chained dashes in P2
+			_enter_state(State.DASH_WINDUP, (0.62 if phase == 1 else 0.50) + blink_extra_windup)
 		1: # Spin Slam + Shockwaves
-			_enter_state(State.SLAM_WINDUP, 0.34 if phase == 1 else 0.24)
+			_enter_state(State.SLAM_WINDUP, (0.58 if phase == 1 else 0.48) + blink_extra_windup)
 		2: # Glitch Bolt Volley
-			_enter_state(State.VOLLEY_CHARGE, 0.42 if phase == 1 else 0.30)
+			_enter_state(State.VOLLEY_CHARGE, (0.68 if phase == 1 else 0.56) + blink_extra_windup)
 
 
 func _is_body_attack_active() -> bool:
@@ -370,19 +416,13 @@ func _on_slam_impact() -> void:
 	AudioManager.play_sfx("boss_slam", 0.5, 1.0, 0.04)
 	velocity.x = 0.0
 	sprite.frame = 6
-	_shake_camera(8.5, 0.24)
+	_shake_camera(7.5, 0.22)
 	_spawn_glitch_burst(global_position + Vector2(0.0, 50.0), Color("#FF3D6E"), Color("#FFE14D"), 14)
 	_fire_shockwaves()
-	if phase == 2:
-		var bolt_origin: Vector2 = global_position + Vector2(0.0, 20.0)
-		var anti_air_speed: float = bolt_speed * 1.15
-		for dir in [-1, 1]:
-			var diag_dir: Vector2 = Vector2(float(dir) * 0.94, -0.34).normalized()
-			_spawn_glitch_bolt(bolt_origin, diag_dir, anti_air_speed)
 
 
 func _fire_shockwaves() -> void:
-	var speed: float = shockwave_speed * (1.22 if phase == 2 else 1.0)
+	var speed: float = shockwave_speed * (1.10 if phase == 2 else 1.0)
 	var floor_y: float = _home_pos.y + 42.0
 	for dir in [-1, 1]:
 		_spawn_shockwave(Vector2(global_position.x + dir * 28.0, floor_y), dir, speed)
@@ -435,7 +475,7 @@ func _spawn_shockwave(origin: Vector2, dir: int, speed: float) -> void:
 			wave.queue_free()
 	)
 
-	var travel_dist: float = 680.0
+	var travel_dist: float = 580.0
 	var duration: float = travel_dist / maxf(speed, 1.0)
 	var min_x: float = _arena_min_x - 160.0
 	var max_x: float = _arena_max_x + 160.0
@@ -456,34 +496,27 @@ func _spawn_shockwave(origin: Vector2, dir: int, speed: float) -> void:
 	)
 
 
-func _fire_glitch_volley(is_followup: bool = false) -> void:
+func _compute_aim_dir_to_patch() -> Vector2:
 	if _patch == null or not is_instance_valid(_patch):
-		return
-	AudioManager.play_sfx("boss_volley", -1.0)
+		return Vector2(float(facing), 0.0)
 	var origin: Vector2 = global_position + Vector2(facing * 32.0, -18.0)
 	var delta_vec: Vector2 = _patch.global_position - origin
-	var base_dir: Vector2 = delta_vec.normalized() if delta_vec.length_squared() > 0.01 else Vector2(float(facing), 0.0)
-	var count: int
-	var spread_deg: float
-	var angle_bias_deg: float = 0.0
-	if phase == 2:
-		count = 5 if is_followup else 7
-		spread_deg = 13.0
-		if is_followup:
-			angle_bias_deg = spread_deg * 0.5
-	else:
-		count = 5
-		spread_deg = 14.0
-	var speed: float = bolt_speed * (1.2 if phase == 2 else 1.0)
+	return delta_vec.normalized() if delta_vec.length_squared() > 0.01 else Vector2(float(facing), 0.0)
+
+
+func _fire_glitch_volley() -> void:
+	AudioManager.play_sfx("boss_volley", -1.0)
+	var origin: Vector2 = global_position + Vector2(facing * 32.0, -18.0)
+	var base_dir: Vector2 = _volley_aim_dir if _volley_aim_dir.length_squared() > 0.01 else Vector2(float(facing), 0.0)
+	# Tight, dodgeable cones: P1 = 3 bolts x 11 deg (22 deg total), P2 = 4 bolts x 9.5 deg (28.5 deg total)
+	var count: int = 4 if phase == 2 else 3
+	var spread_deg: float = 9.5 if phase == 2 else 11.0
+	var speed: float = bolt_speed * (1.08 if phase == 2 else 1.0)
 
 	for i in count:
 		var offset_index: float = float(i) - float(count - 1) * 0.5
-		var dir_vec: Vector2 = base_dir.rotated(deg_to_rad(offset_index * spread_deg + angle_bias_deg))
+		var dir_vec: Vector2 = base_dir.rotated(deg_to_rad(offset_index * spread_deg))
 		_spawn_glitch_bolt(origin, dir_vec, speed)
-
-	if phase == 2 and not is_followup:
-		_pending_followup_volley = true
-		_followup_volley_timer = 0.28
 
 
 func _spawn_glitch_bolt(origin: Vector2, dir_vec: Vector2, speed: float) -> void:
@@ -496,20 +529,20 @@ func _spawn_glitch_bolt(origin: Vector2, dir_vec: Vector2, speed: float) -> void
 
 	var col := CollisionShape2D.new()
 	var circle := CircleShape2D.new()
-	circle.radius = 11.0
+	circle.radius = 9.0
 	col.shape = circle
 	bolt.add_child(col)
 
 	var diamond := Polygon2D.new()
 	diamond.polygon = PackedVector2Array([
-		Vector2(0, -12), Vector2(12, 0), Vector2(0, 12), Vector2(-12, 0)
+		Vector2(0, -11), Vector2(11, 0), Vector2(0, 11), Vector2(-11, 0)
 	])
 	diamond.color = Color("#FF3D6E")
 	bolt.add_child(diamond)
 
 	var inner := Polygon2D.new()
 	inner.polygon = PackedVector2Array([
-		Vector2(0, -6), Vector2(6, 0), Vector2(0, 6), Vector2(-6, 0)
+		Vector2(0, -5), Vector2(5, 0), Vector2(0, 5), Vector2(-5, 0)
 	])
 	inner.color = Color("#FFE14D")
 	bolt.add_child(inner)
@@ -531,7 +564,7 @@ func _spawn_glitch_bolt(origin: Vector2, dir_vec: Vector2, speed: float) -> void
 			bolt.queue_free()
 	)
 
-	var lifetime: float = 2.2
+	var lifetime: float = 2.4
 	var min_x: float = _arena_min_x - 180.0
 	var max_x: float = _arena_max_x + 180.0
 	var floor_kill_y: float = _home_pos.y + 58.0
@@ -560,28 +593,29 @@ func _perform_glitch_blink() -> void:
 	AudioManager.play_sfx("boss_blink", -1.5)
 	_spawn_glitch_burst(global_position, Color("#A855F7"), Color("#FF3D6E"), 10)
 	var side: float = -1.0 if _patch.global_position.x > _home_pos.x else 1.0
-	var target_x: float = clampf(_patch.global_position.x + side * 240.0, _arena_min_x + 60.0, _arena_max_x - 60.0)
+	var target_x: float = clampf(_patch.global_position.x + side * 260.0, _arena_min_x + 60.0, _arena_max_x - 60.0)
 	collision_mask = 1
 	_dropping_through = false
 	global_position = Vector2(target_x, _home_pos.y)
 	_face_patch()
 	_spawn_glitch_burst(global_position, Color("#FFE14D"), Color("#FF3D6E"), 10)
+	_spawn_callout("BLINK", Color("#A855F7"))
 
 
-func _summon_phase2_bugs() -> void:
+func _summon_phase2_bug() -> void:
 	var parent_node: Node = get_parent()
 	if not ResourceLoader.exists(BUG_SCENE_PATH) or parent_node == null:
 		return
 	var bug_scene := load(BUG_SCENE_PATH) as PackedScene
 	if bug_scene == null:
 		return
-	for side in [-1.0, 1.0]:
-		var bug := bug_scene.instantiate() as Node2D
-		if bug == null:
-			continue
-		var spawn_x: float = clampf(_home_pos.x + side * 260.0, _arena_min_x + 80.0, _arena_max_x - 80.0)
-		var spawn_pos := Vector2(spawn_x, _home_pos.y + 34.0)
-		call_deferred("_finish_summon_bug", parent_node, bug, spawn_pos)
+	var bug := bug_scene.instantiate() as Node2D
+	if bug == null:
+		return
+	var side: float = -1.0 if (_patch != null and is_instance_valid(_patch) and _patch.global_position.x > _home_pos.x) else 1.0
+	var spawn_x: float = clampf(_home_pos.x + side * 260.0, _arena_min_x + 80.0, _arena_max_x - 80.0)
+	var spawn_pos := Vector2(spawn_x, _home_pos.y + 34.0)
+	call_deferred("_finish_summon_bug", parent_node, bug, spawn_pos)
 
 
 func _finish_summon_bug(parent_node: Node, bug: Node2D, spawn_pos: Vector2) -> void:
@@ -591,14 +625,13 @@ func _finish_summon_bug(parent_node: Node, bug: Node2D, spawn_pos: Vector2) -> v
 	if target_parent == null:
 		target_parent = parent_node
 
-	# Scale reinforcement to match Citadel Guard stats
 	bug.modulate = Color(1.25, 0.72, 0.95, 1.0)
-	bug.set("max_hp", 6)
+	bug.set("max_hp", 4)
 	bug.set("attack_damage", attack_damage)
-	bug.set("patrol_speed", 145.0)
-	bug.set("lunge_speed", 390.0)
-	bug.set("telegraph_time", 0.26)
-	bug.set("attack_cooldown", 0.92)
+	bug.set("patrol_speed", 115.0)
+	bug.set("lunge_speed", 300.0)
+	bug.set("telegraph_time", 0.42)
+	bug.set("attack_cooldown", 1.25)
 
 	if target_parent is Node2D:
 		bug.position = (target_parent as Node2D).to_local(spawn_pos)
@@ -643,7 +676,7 @@ func _on_hurtbox_area_entered(area: Area2D) -> void:
 		_phase2_triggered = true
 		phase = 2
 		health_changed.emit(hp, max_hp, phase)
-		_enter_state(State.PHASE_SHIFT, 0.9)
+		_enter_state(State.PHASE_SHIFT, 1.1)
 
 
 func _trigger_defeat() -> void:
@@ -675,7 +708,7 @@ func _check_attack_overlap() -> void:
 
 
 # ==============================================================================
-# 8. HELPERS & VISUAL FX
+# 8. HELPERS, CHARGE TELEGRAPHS & VISUAL FX
 # ==============================================================================
 func _ensure_patch_ref() -> void:
 	if _patch != null and is_instance_valid(_patch):
@@ -720,7 +753,7 @@ func _tick_visual_timers(delta: float) -> void:
 		_hurt_cd = maxf(_hurt_cd - delta, 0.0)
 	if _flash_timer > 0.0:
 		_flash_timer = maxf(_flash_timer - delta, 0.0)
-		if _flash_timer <= 0.0:
+		if _flash_timer <= 0.0 and _state != State.DASH_WINDUP and _state != State.SLAM_WINDUP and _state != State.VOLLEY_CHARGE:
 			sprite.modulate = Color(1.18, 0.86, 1.0, 1.0) if phase == 2 and not is_dead else Color.WHITE
 
 
@@ -772,6 +805,179 @@ func _clamp_to_arena() -> void:
 		global_position.x = _arena_max_x
 		if velocity.x > 0.0:
 			velocity.x = 0.0
+
+
+func _clear_telegraphs() -> void:
+	for node in _active_telegraphs:
+		if is_instance_valid(node):
+			node.queue_free()
+	_active_telegraphs.clear()
+	_dash_line = null
+	_volley_aim_line = null
+	_charge_orb = null
+
+
+func _cleanup_slam_marker() -> void:
+	if _slam_marker != null and is_instance_valid(_slam_marker):
+		_slam_marker.queue_free()
+	_slam_marker = null
+
+
+func _spawn_charge_ring(color: Color, duration: float) -> void:
+	var parent_node: Node = get_parent()
+	if parent_node == null:
+		return
+
+	# Inward-shrinking ring that reaches the boss right as the attack fires
+	var ring := Line2D.new()
+	ring.closed = true
+	ring.width = 4.5
+	ring.default_color = color
+	ring.z_index = 14
+	var segments: int = 24
+	var radius: float = 54.0
+	for i in segments:
+		var ang: float = TAU * float(i) / float(segments)
+		ring.add_point(Vector2(cos(ang), sin(ang)) * radius)
+
+	ring.scale = Vector2(1.55, 1.55)
+	parent_node.add_child(ring)
+	ring.global_position = global_position
+	_active_telegraphs.append(ring)
+
+	var tw := ring.create_tween().set_parallel(true)
+	tw.tween_property(ring, "scale", Vector2(0.45, 0.45), maxf(duration, 0.12)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(ring, "modulate:a", 1.0, maxf(duration * 0.4, 0.08))
+	tw.tween_method(func(_v: float) -> void:
+		if is_instance_valid(ring):
+			ring.global_position = global_position
+	, 0.0, 1.0, maxf(duration, 0.12))
+
+
+func _spawn_dash_telegraph_line() -> void:
+	var parent_node: Node = get_parent()
+	if parent_node == null:
+		return
+
+	var line := Line2D.new()
+	line.width = 6.0
+	line.default_color = Color("#FF3D6E", 0.35)
+	line.z_index = 13
+	var start_pt := Vector2(global_position.x + facing * 24.0, _home_pos.y + 38.0)
+	var end_x: float = clampf(start_pt.x + facing * 340.0, _arena_min_x, _arena_max_x)
+	line.add_point(start_pt)
+	line.add_point(Vector2(end_x, _home_pos.y + 38.0))
+	parent_node.add_child(line)
+	_dash_line = line
+	_active_telegraphs.append(line)
+
+
+func _spawn_slam_target_marker(target_x: float) -> void:
+	_cleanup_slam_marker()
+	var parent_node: Node = get_parent()
+	if parent_node == null:
+		return
+
+	var marker := Node2D.new()
+	marker.z_index = 13
+	marker.global_position = Vector2(target_x, _home_pos.y + 48.0)
+
+	var strip := Polygon2D.new()
+	strip.polygon = PackedVector2Array([
+		Vector2(-46, -6), Vector2(46, -6), Vector2(54, 4), Vector2(-54, 4)
+	])
+	strip.color = Color("#FFE14D", 0.55)
+	marker.add_child(strip)
+
+	var beam := Line2D.new()
+	beam.width = 3.0
+	beam.default_color = Color("#FF3D6E", 0.45)
+	beam.add_point(Vector2(0.0, 0.0))
+	beam.add_point(Vector2(0.0, -240.0))
+	marker.add_child(beam)
+
+	parent_node.add_child(marker)
+	_slam_marker = marker
+
+	var pulse := marker.create_tween().set_loops()
+	pulse.tween_property(strip, "modulate:a", 1.0, 0.14)
+	pulse.tween_property(strip, "modulate:a", 0.4, 0.14)
+
+
+func _spawn_volley_charge_visuals() -> void:
+	var parent_node: Node = get_parent()
+	if parent_node == null:
+		return
+
+	var line := Line2D.new()
+	line.width = 2.5
+	line.default_color = Color("#A855F7", 0.55)
+	line.z_index = 13
+	parent_node.add_child(line)
+	_volley_aim_line = line
+	_active_telegraphs.append(line)
+
+	var orb := Polygon2D.new()
+	orb.polygon = PackedVector2Array([
+		Vector2(0, -14), Vector2(14, 0), Vector2(0, 14), Vector2(-14, 0)
+	])
+	orb.color = Color("#FFE14D", 0.90)
+	orb.scale = Vector2(0.25, 0.25)
+	orb.z_index = 15
+	parent_node.add_child(orb)
+	_charge_orb = orb
+	_active_telegraphs.append(orb)
+
+	_update_volley_charge_visuals(0.0)
+
+
+func _update_volley_charge_visuals(charge_progress: float) -> void:
+	var origin: Vector2 = global_position + Vector2(facing * 32.0, -18.0)
+	if is_instance_valid(_charge_orb):
+		_charge_orb.global_position = origin
+		var s: float = lerpf(0.25, 1.15, charge_progress)
+		_charge_orb.scale = Vector2(s, s)
+		_charge_orb.rotation = charge_progress * TAU
+		_charge_orb.color = Color("#FFE14D", 0.95) if _volley_aim_locked else Color("#A855F7", 0.85)
+	if is_instance_valid(_volley_aim_line):
+		_volley_aim_line.clear_points()
+		_volley_aim_line.add_point(origin)
+		_volley_aim_line.add_point(origin + _volley_aim_dir * 380.0)
+		if _volley_aim_locked:
+			_volley_aim_line.width = 4.0
+			_volley_aim_line.default_color = Color("#FFE14D", 0.92)
+		else:
+			_volley_aim_line.width = 2.5
+			_volley_aim_line.default_color = Color("#A855F7", 0.50)
+
+
+func _tick_charge_sparks(delta: float, color_a: Color, color_b: Color) -> void:
+	_charge_spark_timer -= delta
+	if _charge_spark_timer > 0.0:
+		return
+	_charge_spark_timer = 0.08
+	var parent_node: Node = get_parent()
+	if parent_node == null:
+		return
+
+	var ang: float = randf() * TAU
+	var start_pos: Vector2 = global_position + Vector2(cos(ang), sin(ang)) * randf_range(58.0, 82.0)
+	var spark := Polygon2D.new()
+	spark.polygon = PackedVector2Array([
+		Vector2(-3.5, -3.5), Vector2(3.5, -3.5), Vector2(3.5, 3.5), Vector2(-3.5, 3.5)
+	])
+	spark.color = color_a if randf() < 0.5 else color_b
+	spark.z_index = 16
+	parent_node.add_child(spark)
+	spark.global_position = start_pos
+
+	var tw := spark.create_tween().set_parallel(true)
+	tw.tween_property(spark, "global_position", global_position, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(spark, "scale", Vector2.ZERO, 0.22)
+	tw.chain().tween_callback(func() -> void:
+		if is_instance_valid(spark):
+			spark.queue_free()
+	)
 
 
 func _shake_camera(intensity: float, duration: float) -> void:
@@ -858,14 +1064,14 @@ func _spawn_callout(text: String, color: Color) -> void:
 	lbl.custom_minimum_size = Vector2(280.0, 0.0)
 	lbl.size = Vector2(280.0, 26.0)
 	lbl.z_index = 25
-	lbl.add_theme_font_size_override("font_size", 20 if text.length() <= 4 else 15)
+	lbl.add_theme_font_size_override("font_size", 20 if text.length() <= 5 else 15)
 	lbl.add_theme_color_override("font_color", color)
 	lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.03, 0.08, 0.95))
 	lbl.add_theme_constant_override("outline_size", 4)
 	parent_node.add_child(lbl)
 	lbl.global_position = global_position + Vector2(-140.0, -96.0)
 
-	var life: float = 0.48 if text.length() <= 4 else 1.05
+	var life: float = 0.52 if text.length() <= 7 else 1.05
 	var tw := lbl.create_tween().set_parallel(true)
 	tw.tween_property(lbl, "global_position:y", lbl.global_position.y - 30.0, life).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(lbl, "modulate:a", 0.0, life * 0.45).set_delay(life * 0.55)
@@ -896,35 +1102,6 @@ func _spawn_damage_number(dmg: int, is_crit: bool) -> void:
 	tw.chain().tween_callback(func() -> void:
 		if is_instance_valid(lbl):
 			lbl.queue_free()
-	)
-
-
-func _spawn_telegraph_ring(color: Color) -> void:
-	var parent_node: Node = get_parent()
-	if parent_node == null:
-		return
-
-	var ring := Line2D.new()
-	ring.closed = true
-	ring.width = 4.5
-	ring.default_color = color
-	ring.z_index = 14
-	var segments: int = 20
-	var radius: float = 48.0
-	for i in segments:
-		var ang: float = TAU * float(i) / float(segments)
-		ring.add_point(Vector2(cos(ang), sin(ang)) * radius)
-
-	ring.scale = Vector2(0.35, 0.35)
-	parent_node.add_child(ring)
-	ring.global_position = global_position
-
-	var tw := ring.create_tween().set_parallel(true)
-	tw.tween_property(ring, "scale", Vector2(1.45, 1.45), 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.tween_property(ring, "modulate:a", 0.0, 0.32)
-	tw.chain().tween_callback(func() -> void:
-		if is_instance_valid(ring):
-			ring.queue_free()
 	)
 
 

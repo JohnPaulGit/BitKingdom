@@ -67,7 +67,6 @@ lunge_speed = 350.0
 recover_time = 0.44
 attack_cooldown = 1.1
 max_hp = 5
-attack_damage = 1
 bits_dropped = 3
 
 [node name="GlitchBug_2" parent="Enemies" unique_id=1023527819 instance=ExtResource("5_bug")]
@@ -81,7 +80,6 @@ lunge_speed = 350.0
 recover_time = 0.44
 attack_cooldown = 1.1
 max_hp = 5
-attack_damage = 1
 bits_dropped = 3
 
 [node name="GlitchBug_3" parent="Enemies" unique_id=2109177550 instance=ExtResource("5_bug")]
@@ -95,7 +93,6 @@ lunge_speed = 350.0
 recover_time = 0.44
 attack_cooldown = 1.1
 max_hp = 5
-attack_damage = 1
 bits_dropped = 3
 
 [node name="GlitchBug_10" parent="Enemies" unique_id=918321010 instance=ExtResource("5_bug")]
@@ -109,7 +106,6 @@ lunge_speed = 350.0
 recover_time = 0.44
 attack_cooldown = 1.1
 max_hp = 5
-attack_damage = 1
 bits_dropped = 3
 
 [node name="NullDrone_1" parent="Enemies" unique_id=1305000201 instance=ExtResource("8_drone")]
@@ -119,7 +115,6 @@ patrol_speed = 105.0
 patrol_distance = 80.0
 bob_speed = 3.6
 max_hp = 5
-orb_damage = 1
 detect_range = 390.0
 fire_cooldown = 2.1
 telegraph_duration = 0.58
@@ -133,7 +128,6 @@ patrol_speed = 105.0
 patrol_distance = 80.0
 bob_speed = 3.6
 max_hp = 5
-orb_damage = 1
 detect_range = 390.0
 fire_cooldown = 2.1
 telegraph_duration = 0.58
@@ -151,7 +145,6 @@ lunge_speed = 350.0
 recover_time = 0.44
 attack_cooldown = 1.1
 max_hp = 5
-attack_damage = 1
 bits_dropped = 3
 
 [node name="GlitchBug_5" parent="Enemies" unique_id=176065635 instance=ExtResource("5_bug")]
@@ -165,7 +158,6 @@ lunge_speed = 350.0
 recover_time = 0.44
 attack_cooldown = 1.1
 max_hp = 5
-attack_damage = 1
 bits_dropped = 3
 
 [node name="GlitchBug_6" parent="Enemies" unique_id=1807303821 instance=ExtResource("5_bug")]
@@ -179,7 +171,6 @@ lunge_speed = 350.0
 recover_time = 0.44
 attack_cooldown = 1.1
 max_hp = 5
-attack_damage = 1
 bits_dropped = 3
 
 [node name="NullDrone_2" parent="Enemies" unique_id=1305000202 instance=ExtResource("8_drone")]
@@ -189,7 +180,6 @@ patrol_speed = 105.0
 patrol_distance = 65.0
 bob_speed = 3.6
 max_hp = 5
-orb_damage = 1
 detect_range = 340.0
 fire_cooldown = 2.1
 telegraph_duration = 0.58
@@ -203,7 +193,6 @@ patrol_speed = 105.0
 patrol_distance = 65.0
 bob_speed = 3.6
 max_hp = 5
-orb_damage = 1
 detect_range = 340.0
 fire_cooldown = 2.1
 telegraph_duration = 0.58
@@ -217,7 +206,6 @@ patrol_speed = 105.0
 patrol_distance = 65.0
 bob_speed = 3.6
 max_hp = 5
-orb_damage = 1
 detect_range = 340.0
 fire_cooldown = 2.1
 telegraph_duration = 0.58
@@ -231,7 +219,6 @@ patrol_speed = 105.0
 patrol_distance = 65.0
 bob_speed = 3.6
 max_hp = 5
-orb_damage = 1
 detect_range = 340.0
 fire_cooldown = 2.1
 telegraph_duration = 0.58
@@ -245,7 +232,6 @@ patrol_speed = 105.0
 patrol_distance = 65.0
 bob_speed = 3.6
 max_hp = 5
-orb_damage = 1
 detect_range = 340.0
 fire_cooldown = 2.1
 telegraph_duration = 0.58
@@ -259,7 +245,6 @@ patrol_speed = 105.0
 patrol_distance = 65.0
 bob_speed = 3.6
 max_hp = 5
-orb_damage = 1
 detect_range = 340.0
 fire_cooldown = 2.1
 telegraph_duration = 0.58
@@ -273,7 +258,6 @@ patrol_speed = 105.0
 patrol_distance = 65.0
 bob_speed = 3.6
 max_hp = 5
-orb_damage = 1
 detect_range = 340.0
 fire_cooldown = 2.1
 telegraph_duration = 0.58
@@ -291,7 +275,6 @@ lunge_speed = 350.0
 recover_time = 0.44
 attack_cooldown = 1.1
 max_hp = 5
-attack_damage = 1
 bits_dropped = 3
 
 [node name="NullDrone_3" parent="Enemies" unique_id=1305000203 instance=ExtResource("8_drone")]
@@ -301,7 +284,6 @@ patrol_speed = 105.0
 patrol_distance = 130.0
 bob_speed = 3.6
 max_hp = 5
-orb_damage = 1
 detect_range = 410.0
 fire_cooldown = 2.1
 telegraph_duration = 0.58
@@ -319,7 +301,6 @@ lunge_speed = 350.0
 recover_time = 0.44
 attack_cooldown = 1.1
 max_hp = 5
-attack_damage = 1
 bits_dropped = 3
 
 [node name="GlitchBug_9" parent="Enemies" unique_id=651435688 instance=ExtResource("5_bug")]
@@ -333,7 +314,6 @@ lunge_speed = 350.0
 recover_time = 0.44
 attack_cooldown = 1.1
 max_hp = 5
-attack_damage = 1
 bits_dropped = 3
 
 [node name="Markers" type="Node2D" parent="." unique_id=1597493498]

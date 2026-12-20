@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://dhwboemobxiya"
-path="res://.godot/imported/slash.wav-995bc17fe603601630a4390de222b714.sample"
+uid="uid://deg122pjntr1c"
+path="res://.godot/imported/sector_1.wav-f78f74e8a32f27885461b1c0eb3ce263.sample"
 
 [deps]
 
-source_file="res://Audio/SFX/slash.wav"
-dest_files=["res://.godot/imported/slash.wav-995bc17fe603601630a4390de222b714.sample"]
+source_file="res://Audio/BGM/sector_1.wav"
+dest_files=["res://.godot/imported/sector_1.wav-f78f74e8a32f27885461b1c0eb3ce263.sample"]
 
 [params]
 

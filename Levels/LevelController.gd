@@ -383,23 +383,26 @@ func _on_boss_defeated(boss_pos: Vector2) -> void:
 				enemy.queue_free()
 
 	_lower_arena_barrier()
-	AudioManager.play_stinger("victory_fanfare", -1.0, true)
-
-	var gs := get_node_or_null("/root/GameState")
-	if gs != null and gs.has_method("mark_sector_cleared"):
-		gs.mark_sector_cleared(sector_number)
+	AudioManager.stop_bgm(0.35)
 
 	_spawn_burst(boss_pos, Color("#FFC93C"), Color("#7CF5FF"), 20)
 	_spawn_floating_text(boss_pos + Vector2(-100.0, -96.0), "KERNEL RESTORED!", Color("#FFC93C"), 1.6)
 
 	await get_tree().create_timer(0.8).timeout
+	AudioManager.play_bgm("victory", 0.65, true, -2.0)
 	_spawn_burst(boss_pos + Vector2(-90.0, -40.0), Color("#7CF5FF"), Color("#2EC4B6"), 14)
 	_spawn_burst(boss_pos + Vector2(90.0, -40.0), Color("#FFC93C"), Color("#FF3D6E"), 14)
 
 	await get_tree().create_timer(1.1).timeout
 
-	if _patch != null and is_instance_valid(_patch) and _patch.has_method("set_controls_locked"):
-		_patch.set_controls_locked(true)
+	if _patch != null and is_instance_valid(_patch):
+		if _patch.has_method("set_controls_locked"):
+			_patch.set_controls_locked(true)
+		_collect_remaining_victory_bits(boss_pos)
+
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null and gs.has_method("mark_sector_cleared"):
+		gs.mark_sector_cleared(sector_number)
 
 	var stats := {
 		"battle_time": _boss_battle_time,
@@ -411,6 +414,15 @@ func _on_boss_defeated(boss_pos: Vector2) -> void:
 	}
 	if _hud != null and _hud.has_method("show_victory_screen"):
 		_hud.show_victory_screen(stats)
+
+
+func _collect_remaining_victory_bits(boss_pos: Vector2) -> void:
+	if _patch == null or not is_instance_valid(_patch):
+		return
+	for child in get_children():
+		if child is Area2D and child.has_method("_collect") and not bool(child.get("_collected")):
+			if absf((child as Node2D).global_position.x - boss_pos.x) <= 520.0:
+				child.call("_collect", _patch)
 
 
 func _raise_arena_barrier() -> void:
